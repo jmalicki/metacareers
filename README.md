@@ -14,25 +14,29 @@ A C++ project for calculating minimum expected horizontal travel distance for co
 ## Data Structures
 
 ### Conveyer
-Represents a conveyer belt with:
+Initial representation of a conveyer. A and B are the left and right coordinates of the conveyer:
 - `height` - Vertical position
 - `A` - Left coordinate
 - `B` - Right coordinate
 
 ### ConveyerTravel
-Represents travel information for a conveyer interval:
+Represents the travel of a conveyer. Left and right are the left and right coordinates of the travel:
 - `left` - Expected travel distance to the left
 - `right` - Expected travel distance to the right
-- `node_num` - Associated node number
-- `ground` - Whether this interval is at ground level
+- `node_num` - Number of the node that the travel is associated with
+- `ground` - Boolean indicating whether this interval is on the ground, and will thus not travel
 
 ### Node
-Represents a node in the tree structure:
-- `left_expected_value`, `right_expected_value` - Expected values for left/right travel
-- `left_coord`, `right_coord` - Coordinate boundaries
-- `left_node`, `right_node` - References to child nodes
-- `expected_travel_left`, `expected_travel_right` - Accumulated travel expectations
-- `fraction_incoming` - Fraction of incoming items
+Represents a node in the acyclic directed graph of conveyers:
+- `expected_value_left_drop` - Expected value of further travel once an item falls off of the left side of the node
+- `expected_value_right_drop` - Expected value of further travel once an item falls off of the right side of the node
+- `left_coord` - x coordinate of the left side of the node
+- `right_coord` - x coordinate of the right side of the node
+- `left_node` - Number of node that items falling off the left will fall onto
+- `right_node` - Number of node that items falling off the right will fall onto
+- `expected_travel_left` - Expected value of travel from items on this conveyer if it only travels to the left
+- `expected_travel_right` - Expected value of travel from items on this conveyer if it only travels to the right
+- `fraction_incoming` - The fraction of randomly dropped items that will be incoming to the node (between 0 and 1)
 
 ## Building the Project
 

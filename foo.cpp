@@ -141,6 +141,8 @@ pair<map<int, ConveyerTravel>, vector<Node>> make_tree(vector<Conveyer>&& convey
   return {travel, nodes};
 }
 
+// This calculates the expected distances for all conveyers being random, and then annotates any
+// conveyers with exposure to the sky with their initial expected values.
 double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vector<Node>& nodes) {
   double cur_expected_value = 0.0;
   
@@ -160,10 +162,10 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
     node.fraction_incoming = (interval_length) / 1000000.;
-    node.left_expected_value = (it->second.left + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
-    node.right_expected_value = (it->second.right + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
+    node.expected_value_left_drop = (it->second.left + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
+    node.expected_value_right_drop = (it->second.right + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
 
-    double segment_expected_value = (node.left_expected_value + node.right_expected_value) * 0.5;
+    double segment_expected_value = (node.expected_value_left_drop + node.expected_value_right_drop) * 0.5;
     cout << "Segment " << it->first << " (" << it->second.left << ", " << it->second.right << ", " << interval_length << ") " << segment_expected_value << endl;
     cur_expected_value += segment_expected_value;
   }
@@ -186,15 +188,15 @@ double find_largest_belt_fixing_difference(vector<Node>& nodes) {
       Node& left_node = nodes[it->left_node];
       
       left_node.fraction_incoming += it->fraction_incoming;
-      left_node.expected_travel_left += (it->left_coord - left_node.left_coord + left_node.left_expected_value) * it->fraction_incoming;
-      left_node.expected_travel_right += (left_node.right_coord - it->left_coord + left_node.right_expected_value) * it->fraction_incoming;
+      left_node.expected_travel_left += (it->left_coord - left_node.left_coord + left_node.expected_value_left_drop) * it->fraction_incoming;
+      left_node.expected_travel_right += (left_node.right_coord - it->left_coord + left_node.expected_value_right_drop) * it->fraction_incoming;
     }
 
     if (it->right_node != -1) {
       Node& right_node = nodes[it->right_node];
       right_node.fraction_incoming += it->fraction_incoming;
-      right_node.expected_travel_left += (it->right_coord - right_node.left_coord + right_node.left_expected_value) * it->fraction_incoming;
-      right_node.expected_travel_right += (right_node.right_coord - it->right_coord + right_node.right_expected_value) * it->fraction_incoming;
+      right_node.expected_travel_left += (it->right_coord - right_node.left_coord + right_node.expected_value_left_drop) * it->fraction_incoming;
+      right_node.expected_travel_right += (right_node.right_coord - it->right_coord + right_node.expected_value_right_drop) * it->fraction_incoming;
     }
 
     // Now check the max difference

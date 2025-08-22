@@ -7,6 +7,7 @@
 
 using namespace std;
 
+// Initial representation of a conveyer.  A and B are the left and right coordinates of the conveyer.
 struct Conveyer {
   int32_t height;
   int32_t A;
@@ -15,29 +16,45 @@ struct Conveyer {
   Conveyer(int height, int A, int B) : height(height), A(A), B(B) {}
 };
 
+// Represents the travel of a conveyer.
 struct ConveyerTravel {
+  // left coordinate of the conveyer
   double left;
+  // right coordinate of the conveyer
   double right;
-  int32_t node_num;
+  // index of the node for this conveyer
+  int32_t node_num; 
+  // Boolean indicating whether this interval is on the ground, and will thus not travel.
   bool ground;
   
   ConveyerTravel(double left, double right, int32_t node_num, bool ground) 
     : left(left), right(right), node_num(node_num), ground(ground) {}
 };
 
+// Represents a node in the acyclic directed graph of conveyers.
 struct Node {
-  double left_expected_value;
-  double right_expected_value;
+  // Expected value of further travel once an item falls off of the left side of the node
+  double expected_value_left_drop;
+  // Expected value of further travel once an item falls off of the right side of the node
+  double expected_value_right_drop;
+  // x coordinate of the left side of the node
   int32_t left_coord;
+  // x coordinate of the right side of the node
   int32_t right_coord;
+  // Index of the node that items falling off the left will fall onto
   int32_t left_node;
+  // Index of the node that items falling off the right will fall onto
   int32_t right_node;
+  // Expected value of travel from items on this conveyer if it only travels to the left
   double expected_travel_left;
+  // Expected value of travel from items on this conveyer if it only travels to the right
   double expected_travel_right; 
+
+  // The fraction of randomly dropped items that will be incoming to the node.  This will be a number between 0 and 1.
   double fraction_incoming;
 
-  Node(double left_expected_value, double right_expected_value, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) 
-    : left_expected_value(left_expected_value), right_expected_value(right_expected_value), 
+  Node(double expected_value_left_drop, double expected_value_right_drop, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) 
+    : expected_value_left_drop(expected_value_left_drop), expected_value_right_drop(expected_value_right_drop), 
       left_coord(left_coord), right_coord(right_coord), 
       left_node(left_node), right_node(right_node), 
       expected_travel_left(expected_travel_left), expected_travel_right(expected_travel_right), 

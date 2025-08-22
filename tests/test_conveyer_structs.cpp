@@ -37,8 +37,8 @@ int main() {
     // Test Node struct
     cout << "\n--- Testing Node Struct ---" << endl;
     Node n(1.0, 2.0, 10, 20, 1, 2, 0.5, 1.5, 0.1);
-    test.assert_equal(1.0, n.left_expected_value, "Node left_expected_value");
-    test.assert_equal(2.0, n.right_expected_value, "Node right_expected_value");
+    test.assert_equal(1.0, n.expected_value_left_drop, "Node expected_value_left_drop");
+    test.assert_equal(2.0, n.expected_value_right_drop, "Node expected_value_right_drop");
     test.assert_equal(10, n.left_coord, "Node left_coord");
     test.assert_equal(20, n.right_coord, "Node right_coord");
     test.assert_equal(1, n.left_node, "Node left_node");
@@ -48,8 +48,8 @@ int main() {
     test.assert_equal(0.1, n.fraction_incoming, "Node fraction_incoming");
     
     Node n2(0.0, 0.0, 0, 0, -1, -1, 0.0, 0.0, 0.0);
-    test.assert_equal(0.0, n2.left_expected_value, "Node2 left_expected_value");
-    test.assert_equal(0.0, n2.right_expected_value, "Node2 right_expected_value");
+    test.assert_equal(0.0, n2.expected_value_left_drop, "Node2 expected_value_left_drop");
+    test.assert_equal(0.0, n2.expected_value_right_drop, "Node2 expected_value_right_drop");
     test.assert_equal(0, n2.left_coord, "Node2 left_coord");
     test.assert_equal(0, n2.right_coord, "Node2 right_coord");
     test.assert_equal(-1, n2.left_node, "Node2 left_node");

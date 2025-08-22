@@ -80,8 +80,8 @@ TEST_F(ConveyerTravelTest, NonGroundTravel) {
 // Test Node struct
 TEST_F(NodeTest, Constructor) {
     Node n(1.0, 2.0, 10, 20, 1, 2, 0.5, 1.5, 0.1);
-    EXPECT_DOUBLE_EQ(n.left_expected_value, 1.0);
-    EXPECT_DOUBLE_EQ(n.right_expected_value, 2.0);
+    EXPECT_DOUBLE_EQ(n.expected_value_left_drop, 1.0);
+    EXPECT_DOUBLE_EQ(n.expected_value_right_drop, 2.0);
     EXPECT_EQ(n.left_coord, 10);
     EXPECT_EQ(n.right_coord, 20);
     EXPECT_EQ(n.left_node, 1);
