@@ -12,7 +12,7 @@ struct Conveyer {
   int32_t A;
   int32_t B;
 
-  Conveyer(int height, int A, int B);
+  Conveyer(int height, int A, int B) : height(height), A(A), B(B) {}
 };
 
 struct ConveyerTravel {
@@ -21,7 +21,8 @@ struct ConveyerTravel {
   int32_t node_num;
   bool ground;
   
-  ConveyerTravel(double left, double right, int32_t node_num, bool ground);
+  ConveyerTravel(double left, double right, int32_t node_num, bool ground) 
+    : left(left), right(right), node_num(node_num), ground(ground) {}
 };
 
 struct Node {
@@ -35,7 +36,12 @@ struct Node {
   double expected_travel_right; 
   double fraction_incoming;
 
-  Node(double left_expected_value, double right_expected_value, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming);
+  Node(double left_expected_value, double right_expected_value, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) 
+    : left_expected_value(left_expected_value), right_expected_value(right_expected_value), 
+      left_coord(left_coord), right_coord(right_coord), 
+      left_node(left_node), right_node(right_node), 
+      expected_travel_left(expected_travel_left), expected_travel_right(expected_travel_right), 
+      fraction_incoming(fraction_incoming) {}
 };
 
 // Function declarations

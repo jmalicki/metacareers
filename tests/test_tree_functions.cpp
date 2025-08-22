@@ -13,7 +13,9 @@ int main() {
     
     // Test with empty conveyers
     vector<Conveyer> empty_conveyers;
-    auto [travel_empty, nodes_empty] = make_tree(std::move(empty_conveyers));
+    auto result_empty = make_tree(std::move(empty_conveyers));
+    auto& travel_empty = result_empty.first;
+    auto& nodes_empty = result_empty.second;
     test.assert_equal(1, (int)travel_empty.size(), "make_tree empty size");
     test.assert_equal(0, (int)nodes_empty.size(), "make_tree empty nodes");
     
@@ -24,7 +26,9 @@ int main() {
     
     // Test with single conveyer
     vector<Conveyer> single_conveyers = {Conveyer(10, 5, 15)};
-    auto [travel_single, nodes_single] = make_tree(std::move(single_conveyers));
+    auto result_single = make_tree(std::move(single_conveyers));
+    auto& travel_single = result_single.first;
+    auto& nodes_single = result_single.second;
     test.assert_equal(3, (int)travel_single.size(), "make_tree single has 3 intervals");
     test.assert_equal(1, (int)nodes_single.size(), "make_tree single nodes");
     
@@ -40,14 +44,18 @@ int main() {
 
     // Test with multiple conveyers
     vector<Conveyer> multiple_conveyers = {Conveyer(10, 5, 15), Conveyer(20, 8, 18)};
-    auto [travel_multiple, nodes_multiple] = make_tree(std::move(multiple_conveyers));
+    auto result_multiple = make_tree(std::move(multiple_conveyers));
+    auto& travel_multiple = result_multiple.first;
+    auto& nodes_multiple = result_multiple.second;
     test.assert_equal(4, (int)travel_multiple.size(), "make_tree multiple has 4 intervals");
     test.assert_equal(2, (int)nodes_multiple.size(), "make_tree multiple nodes");
     
     
     // Test with length 1 conveyer (should be skipped)
     vector<Conveyer> length_one_conveyers = {Conveyer(10, 5, 6)};
-    auto [travel_length_one, nodes_length_one] = make_tree(std::move(length_one_conveyers));
+    auto result_length_one = make_tree(std::move(length_one_conveyers));
+    auto& travel_length_one = result_length_one.first;
+    auto& nodes_length_one = result_length_one.second;
     test.assert_equal(1, (int)travel_length_one.size(), "make_tree length one size");
     test.assert_equal(0, (int)nodes_length_one.size(), "make_tree length one nodes");
     

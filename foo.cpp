@@ -1,5 +1,4 @@
-//#include <bits/stdc++.h>
-
+#include "conveyer.h"
 #include <cassert>
 #include <cstdint>
 #include <iostream>
@@ -7,55 +6,6 @@
 #include <vector>
 
 using namespace std;
-// Write any include statements here
-
-struct Conveyer {
-  int32_t height;
-  int32_t A;
-  int32_t B;
-
-  Conveyer(int height, int A, int B) { this->height = height; this->A = A; this->B = B; }
-};
-
-struct ConveyerTravel {
-  double left;
-  double right;
-  int32_t node_num;
-  bool ground ;
-  
-  ConveyerTravel(double left, double right, int32_t node_num, bool ground) { this->left = left; this->right = right; this->ground = ground; this->node_num = node_num; }
-};
-
-struct Node {
-  double left_expected_value;
-  double right_expected_value;
-  int32_t left_coord;
-  int32_t right_coord;
-  int32_t left_node;
-  int32_t right_node;
-
-  // these will accumlate the expected travel if this points left, vs. right,
-  // and the average of these will be the normal expected value.
-  // At the end, we will compare the left vs. right expected value to their average,
-  // and chooose the node with the greatest difference as the one we will set the
-  // direction of, and thus the final answer will be the total expected value across
-  // the top of the tree that is exposed to the sky, minus the difference of the best conveyer
-  double expected_travel_left;
-  double expected_travel_right; 
-  double fraction_incoming;
-
-  Node(double left_expected_value, double right_expected_value, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) { 
-    this->left_expected_value = left_expected_value;
-    this->right_expected_value = right_expected_value;
-    this->left_coord = left_coord;
-    this->right_coord = right_coord;
-    this->left_node = left_node;
-    this->right_node = right_node;
-    this->expected_travel_left = expected_travel_left;
-    this->expected_travel_right = expected_travel_right;
-    this->fraction_incoming = fraction_incoming;
-  }
-};
 
 // zip three lists
 vector<Conveyer> make_conveyers(int N, vector<int>&& H, vector<int>&& A, vector<int>&& B) {

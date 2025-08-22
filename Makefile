@@ -4,7 +4,7 @@
 # Compiler and flags
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic
-DEBUG_FLAGS = -g -O0 -DDEBUG
+DEBUG_FLAGS = -g -O0 -DDEBUG -fno-omit-frame-pointer -fno-inline -fno-inline-functions
 RELEASE_FLAGS = -O2 -DNDEBUG
 
 # Google Test flags (you may need to install gtest: brew install googletest)
