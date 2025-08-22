@@ -1,0 +1,70 @@
+# Build artifacts
+*.o
+*.obj
+*.exe
+*.out
+*.app
+a.out
+
+# Executables
+conveyer
+conveyer_debug
+conveyer_release
+conveyer_test
+conveyer_test-local
+simple_test
+
+# Test executables
+tests/test_conveyer_structs
+tests/test_make_conveyers
+tests/test_travel_functions
+tests/test_tree_functions
+tests/test_calculation_functions
+tests/test_main_function
+
+# Debug symbols
+*.dSYM/
+*.dSYM
+
+# IDE and editor files
+.vscode/settings.json
+.vscode/launch.json.bak
+.vscode/tasks.json.bak
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Google Test build directory
+googletest/
+googletest/build/
+
+# CMake build directories
+build/
+cmake-build-*/
+
+# Coverage reports
+*.gcov
+*.gcda
+*.gcno
+coverage/
+
+# Valgrind output
+valgrind-out.txt
+
+# Test output files
+/tmp/test_output_*
