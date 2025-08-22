@@ -27,6 +27,16 @@ public:
         }
     }
     
+    void assert_false(bool condition, const string& test_name) {
+        if (!condition) {
+            cout << "✓ PASS: " << test_name << endl;
+            passed++;
+        } else {
+            cout << "✗ FAIL: " << test_name << endl;
+            failed++;
+        }
+    }
+    
     void assert_equal(double expected, double actual, const string& test_name, double tolerance = 1e-10) {
         if (abs(expected - actual) < tolerance) {
             cout << "✓ PASS: " << test_name << " (expected: " << expected << ", actual: " << actual << ")" << endl;

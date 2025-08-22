@@ -59,7 +59,15 @@ double get_right_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>
       ) / 2;
   }
 }
-  
+
+// Insert conveyer into the spanning tree, to represent the interval exposed to the sky at our current height, fixing up
+// any intervals of lower trees, and add to the nodes vector.
+//
+// At all times, the keys will be the leftmost coordinate that can fall onto the conveyer or ground (remembering that
+// if an item drops on the left coordinate it never hits the belt, only interior coordinates of the belt can travel),
+// And propagate up the total travel expected from any item that hits the left or right side of this conveyer.
+//
+// This roughly computes to computing the forward probabilities of the forward-backward algorithm.
 void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Conveyer& conveyer, double left, double right) {
     
   // First, find the iterators to the left and right
@@ -97,7 +105,7 @@ void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Co
   }
 
   // Create data structure that will be used to walk backwards to find the minimum expected travel
-  Node& new_node = nodes.emplace_back(left, right, conveyer.A, conveyer.B, left_iter->second.node_num, prev_right->second.node_num, 0, 0, 0);
+  nodes.emplace_back(left, right, conveyer.A, conveyer.B, left_iter->second.node_num, prev_right->second.node_num, 0, 0, 0);
 
   // erase all the elements that will be occluded by this conveyer
   travel.erase(next(left_iter), right_iter);
@@ -157,22 +165,59 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
     if (it->second.node_num == -1)
       continue;
 
+    // The map key (it->first) is one plus the left coordinate of the conveyer, since an
+    // item dropping at the left coordinate will fall straight through.
+    //
+    // So if a conveyer spans [1, 3], next_interval_start will be 3, it->first will be 2,
+    // and the interval length will be 1.  Balls will fall onto the conveyer only at coordinate 2,
+    // so this is the number we want.
     int interval_length = next_interval_start - it->first;
 
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
     node.fraction_incoming = (interval_length) / 1000000.;
-    node.expected_value_left_drop = (it->second.left + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
-    node.expected_value_right_drop = (it->second.right + (interval_length - 1) * 0.5 + 1) * node.fraction_incoming;
 
-    double segment_expected_value = (node.expected_value_left_drop + node.expected_value_right_drop) * 0.5;
+    // We want to compute E[left_drop*1[ball_drops_on_this_belt] + travel_left_on_belt]
+    // This is left_drop * P(ball_drops_on_this_belt) + \sum_{i=1}^{interval_length} i * P(ball drops at i)
+    // The second term is (interval_length+1) * interval_length / 2 * fraction_incoming
+    // Therefore, altogether we have (left_drop * interval_length+ (interval+lenth+1) * interval_length/2) * (1/1000000)
+    // This simplifies to (left_drop + (interval_length+1)*0.5) * fraction_incoming
+    node.expected_travel_left = (it->second.left + (interval_length + 1)  * 0.5) * node.fraction_incoming;
+    node.expected_travel_right = (it->second.right + (interval_length + 1) * 0.5) * node.fraction_incoming;
+
+    // If we are changing the direction of the belt at random, half go right, half go left, so take the average
+    // of the two terms to compute that expectation.
+    double segment_expected_value = (node.expected_travel_left + node.expected_travel_right) * 0.5;
+
+#ifdef DEBUG_OUTPUT 
     cout << "Segment " << it->first << " (" << it->second.left << ", " << it->second.right << ", " << interval_length << ") " << segment_expected_value << endl;
+#endif
+
     cur_expected_value += segment_expected_value;
   }
   
   return cur_expected_value;
 }
 
+// Compute the largest savings in expected travel distance if we fix one belt.
+// Since we have already computed the forward expected travel times for everything being random,
+// We can look at one belt at a time, and tell the difference in total expected value if we fix its direction
+// versus letting it be random.  We compute this over all belts, and take the maximum difference.  This is
+// what we save over the total expected travel distance by optimizing the belt choice to fix.
+//
+// This is similar to finding the backward probabilities of the forward-backward algorithm.
+//
+// The probability of balls falling on various ranges of this belt, and their change in the expectation,
+// is necessary to know how much travel can be saved by fixing a belt direction.  Since several conveyers
+// could fall onto the belt, and it could also have items falling from the sky, this is computed iteratively by
+// summing all of them.
+//
+// Since by construction, nodes are added from low heights to high, if we process the nodes vector backwards,
+// the expected travel distance of a node will include any items dropping above by the time we process it.
+//
+// At the end, we have the total expected travel distance for all belts, and the total expected travel distance
+// for all belts if we fix the direction of one belt.  The difference is the maximum savings we can get by fixing
+// one belt.
 double find_largest_belt_fixing_difference(vector<Node>& nodes) {
 
   double max_difference = 0;
@@ -204,7 +249,9 @@ double find_largest_belt_fixing_difference(vector<Node>& nodes) {
     double difference = max(average - it->expected_travel_left, average - it->expected_travel_right);
     max_difference = max(max_difference, difference);
 
+#ifdef DEBUG_OUTPUT
     cout << "Max difference: " << max_difference << endl;
+#endif
   }
 
   return max_difference;
