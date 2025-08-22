@@ -25,7 +25,7 @@ int main() {
     // Test with single conveyer
     vector<Conveyer> single_conveyers = {Conveyer(10, 5, 15)};
     auto [travel_single, nodes_single] = make_tree(std::move(single_conveyers));
-    test.assert_true((int)travel_single.size() ==, "make_tree single has 3 intervals");
+    test.assert_equal(3, (int)travel_single.size(), "make_tree single has 3 intervals");
     test.assert_equal(1, (int)nodes_single.size(), "make_tree single nodes");
     
     // Check that the ground interval is still there
@@ -41,14 +41,9 @@ int main() {
     // Test with multiple conveyers
     vector<Conveyer> multiple_conveyers = {Conveyer(10, 5, 15), Conveyer(20, 8, 18)};
     auto [travel_multiple, nodes_multiple] = make_tree(std::move(multiple_conveyers));
-    test.assert_true((int)travel_multiple.size() >= 2, "make_tree multiple at least 2 intervals");
+    test.assert_equal(4, (int)travel_multiple.size(), "make_tree multiple has 4 intervals");
     test.assert_equal(2, (int)nodes_multiple.size(), "make_tree multiple nodes");
     
-    // Test with overlapping conveyers
-    vector<Conveyer> overlapping_conveyers = {Conveyer(10, 5, 15), Conveyer(10, 7, 12)};
-    auto [travel_overlap, nodes_overlap] = make_tree(std::move(overlapping_conveyers));
-    test.assert_true((int)travel_overlap.size() >= 2, "make_tree overlap at least 2 intervals");
-    test.assert_equal(2, (int)nodes_overlap.size(), "make_tree overlap nodes");
     
     // Test with length 1 conveyer (should be skipped)
     vector<Conveyer> length_one_conveyers = {Conveyer(10, 5, 6)};

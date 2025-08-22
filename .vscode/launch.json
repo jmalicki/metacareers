@@ -1,0 +1,125 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Conveyer",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/conveyer_debug",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-debug"
+        },
+        {
+            "name": "Debug Conveyer (External Console)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/conveyer_debug",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": true,
+            "preLaunchTask": "build-debug"
+        },
+        {
+            "name": "Debug Google Tests",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/conveyer_test",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test"
+        },
+        {
+            "name": "Debug Simple Tests",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/simple_test",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-simple-test"
+        },
+        {
+            "name": "Debug Test Structs",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_structs",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-structs"
+        },
+        {
+            "name": "Debug Test Make Conveyers",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_make_conveyers",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-make-conveyers"
+        },
+        {
+            "name": "Debug Test Travel Functions",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_travel_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-travel"
+        },
+        {
+            "name": "Debug Test Tree Functions",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_tree_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-tree"
+        },
+        {
+            "name": "Debug Test Calculation Functions",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_calculation_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-calc"
+        },
+        {
+            "name": "Debug Test Main Function",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_main_function",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-main"
+        }
+    ]
+}

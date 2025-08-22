@@ -76,7 +76,7 @@ $(TEST_TARGET): $(TEST_SOURCES)
 			exit 1; \
 		fi; \
 	fi
-	$(CXX) $(CXXFLAGS) $(GTEST_FLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -o $@ $^
 
 # Test executable using locally built Google Test
 $(TEST_TARGET)-local: $(TEST_SOURCES)
@@ -85,27 +85,27 @@ $(TEST_TARGET)-local: $(TEST_SOURCES)
 		echo "Error: Local Google Test not found. Please build with: make build-gtest"; \
 		exit 1; \
 	fi
-	$(CXX) $(CXXFLAGS) -Igoogletest/googletest/include -Igoogletest/googlemock/include \
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -Igoogletest/googletest/include -Igoogletest/googlemock/include \
 		googletest/build/lib/libgtest.a googletest/build/lib/libgtest_main.a -pthread -o $@ $^
 
-# Split test executables
+# Split test executables (debug versions with symbols)
 $(TEST_STRUCTS_TARGET): $(TEST_STRUCTS_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAKE_CONVEYERS_TARGET): $(TEST_MAKE_CONVEYERS_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TRAVEL_TARGET): $(TEST_TRAVEL_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TREE_TARGET): $(TEST_TREE_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_CALC_TARGET): $(TEST_CALC_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAIN_FUNC_TARGET): $(TEST_MAIN_FUNC_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
 
 # Run tests
 test: $(TEST_TARGET)
@@ -117,7 +117,7 @@ test-local: $(TEST_TARGET)-local
 
 # Simple test executable (no external dependencies)
 $(SIMPLE_TEST_TARGET): $(SIMPLE_TEST_SOURCES)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -o $@ $^
 
 # Run simple tests
 simple-test: $(SIMPLE_TEST_TARGET)
