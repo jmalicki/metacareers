@@ -1,67 +1,10 @@
 #include "conveyer.h"
-#include <iostream>
-#include <cassert>
-#include <cmath>
+#include "simple_test.h"
 
 using namespace std;
 
-// Simple test framework
-class SimpleTest {
-private:
-    int passed = 0;
-    int failed = 0;
-    
-public:
-    void assert_true(bool condition, const string& test_name) {
-        if (condition) {
-            cout << "✓ PASS: " << test_name << endl;
-            passed++;
-        } else {
-            cout << "✗ FAIL: " << test_name << endl;
-            failed++;
-        }
-    }
-    
-    void assert_equal(double expected, double actual, const string& test_name, double tolerance = 1e-10) {
-        if (abs(expected - actual) < tolerance) {
-            cout << "✓ PASS: " << test_name << " (expected: " << expected << ", actual: " << actual << ")" << endl;
-            passed++;
-        } else {
-            cout << "✗ FAIL: " << test_name << " (expected: " << expected << ", actual: " << actual << ")" << endl;
-            failed++;
-        }
-    }
-    
-    void assert_equal(int expected, int actual, const string& test_name) {
-        if (expected == actual) {
-            cout << "✓ PASS: " << test_name << " (expected: " << expected << ", actual: " << actual << ")" << endl;
-            passed++;
-        } else {
-            cout << "✗ FAIL: " << test_name << " (expected: " << expected << ", actual: " << actual << ")" << endl;
-            failed++;
-        }
-    }
-    
-    void print_summary() {
-        cout << "\n=== Tree Functions Tests Summary ===" << endl;
-        cout << "Passed: " << passed << endl;
-        cout << "Failed: " << failed << endl;
-        cout << "Total: " << (passed + failed) << endl;
-        
-        if (failed == 0) {
-            cout << "🎉 All tree function tests passed!" << endl;
-        } else {
-            cout << "❌ Some tree function tests failed!" << endl;
-        }
-    }
-    
-    int get_failed_count() const {
-        return failed;
-    }
-};
-
 int main() {
-    SimpleTest test;
+    SimpleTest test("Tree Functions Tests");
     
     cout << "Running Tree Functions Unit Tests for Conveyer Project\n" << endl;
     

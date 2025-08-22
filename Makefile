@@ -90,22 +90,22 @@ $(TEST_TARGET)-local: $(TEST_SOURCES)
 
 # Split test executables
 $(TEST_STRUCTS_TARGET): $(TEST_STRUCTS_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAKE_CONVEYERS_TARGET): $(TEST_MAKE_CONVEYERS_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TRAVEL_TARGET): $(TEST_TRAVEL_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TREE_TARGET): $(TEST_TREE_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 $(TEST_CALC_TARGET): $(TEST_CALC_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAIN_FUNC_TARGET): $(TEST_MAIN_FUNC_SOURCES)
-	$(CXX) $(CXXFLAGS) -I. -o $@ $^
+	$(CXX) $(CXXFLAGS) -I. -Itests -o $@ $^
 
 # Run tests
 test: $(TEST_TARGET)
