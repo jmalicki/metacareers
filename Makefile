@@ -21,20 +21,20 @@ endif
 GTEST_FLAGS = $(GTEST_INCLUDE) $(GTEST_LIB) -lgtest -lgtest_main -pthread
 
 # Source files
-SOURCES = main.cpp foo.cpp
-TEST_SOURCES = test_main.cpp foo.cpp
-SIMPLE_TEST_SOURCES = simple_test.cpp foo.cpp
+SOURCES = main.cpp conveyer.cpp
+TEST_SOURCES = test_main.cpp conveyer.cpp
+SIMPLE_TEST_SOURCES = simple_test.cpp conveyer.cpp
 TARGET = conveyer
 TEST_TARGET = conveyer_test
 SIMPLE_TEST_TARGET = simple_test
 
 # Split test files
-TEST_STRUCTS_SOURCES = tests/test_conveyer_structs.cpp foo.cpp
-TEST_MAKE_CONVEYERS_SOURCES = tests/test_make_conveyers.cpp foo.cpp
-TEST_TRAVEL_SOURCES = tests/test_travel_functions.cpp foo.cpp
-TEST_TREE_SOURCES = tests/test_tree_functions.cpp foo.cpp
-TEST_CALC_SOURCES = tests/test_calculation_functions.cpp foo.cpp
-TEST_MAIN_FUNC_SOURCES = tests/test_main_function.cpp foo.cpp
+TEST_STRUCTS_SOURCES = tests/test_conveyer_structs.cpp conveyer.cpp
+TEST_MAKE_CONVEYERS_SOURCES = tests/test_make_conveyers.cpp conveyer.cpp
+TEST_TRAVEL_SOURCES = tests/test_travel_functions.cpp conveyer.cpp
+TEST_TREE_SOURCES = tests/test_tree_functions.cpp conveyer.cpp
+TEST_CALC_SOURCES = tests/test_calculation_functions.cpp conveyer.cpp
+TEST_MAIN_FUNC_SOURCES = tests/test_main_function.cpp conveyer.cpp
 
 TEST_STRUCTS_TARGET = tests/test_conveyer_structs
 TEST_MAKE_CONVEYERS_TARGET = tests/test_make_conveyers

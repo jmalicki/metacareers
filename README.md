@@ -2,9 +2,25 @@
 
 A C++ project for calculating minimum expected horizontal travel distance for conveyer belt systems.
 
+All code is primary code is written by human, only tests and comments have been assisted by AI.
+
+This is inpired by the related [Forward-Backward Algorithm](https://en.wikipedia.org/wiki/Forward%E2%80%93backward_algorithm)
+and the [Viterbi Algorithm](https://en.wikipedia.org/wiki/Viterbi_algorithm) for optimizing the best conveyer.
+
+We build up expected travel from the bottom up, until we have an interval tree that shows what conveyer an item dropped
+from the sky will end up on (or the ground).  Starting at the bottom, we maintain the invariant that if all other higher
+conveyers (or in some cases equally high) are ignored, the total expected travel time will be represented.
+
+Once that forward pass is finished, we go backwards down in height.  We keep tabs on the fraction of total items that will
+drop onto any conveyer, and update the expectations for how far they will travel left or right.  Based on this, we can compute
+how much might be saved by fixing each conveyer, and in which direction, and keep track of the greatest amount of savings.
+
+The analog of the Viterbi algorithm would assign a direction for each belt on the way down, we are only interested in assigning
+the one that most improves travel time.
+
 ## Project Structure
 
-- `foo.cpp` - Main implementation file containing all the algorithms and data structures
+- `conveyer.cpp` - Main implementation file containing all the algorithms and data structures
 - `main.cpp` - Entry point for the main program
 - `conveyer.h` - Header file with function declarations and struct definitions
 - `test_main.cpp` - Google Test unit tests (requires Google Test installation)
