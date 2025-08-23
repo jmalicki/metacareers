@@ -170,6 +170,20 @@
                 "panel": "shared"
             },
             "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "build-test-case-step",
+            "type": "shell",
+            "command": "make",
+            "args": ["test-case-step"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "problemMatcher": ["$gcc"]
         }
     ]
 }

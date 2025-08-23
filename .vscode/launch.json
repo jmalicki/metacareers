@@ -120,6 +120,18 @@
             "environment": [],
             "externalConsole": false,
             "preLaunchTask": "build-test-main"
+        },
+        {
+            "name": "Debug Test Case Step by Step",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_case_step_by_step",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-case-step"
         }
     ]
 }

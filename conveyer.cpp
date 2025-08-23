@@ -33,7 +33,7 @@ double get_left_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>&
       next_right = it->first;
 
     return (
-        prev_it->second.left + (conveyer.A - prev_it->first) +
+        prev_it->second.left + (conveyer.A - prev_it->first + 1) +
         prev_it->second.right + (next_right - conveyer.A)
       ) / 2;
   }
@@ -54,7 +54,7 @@ double get_right_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>
         next_right = it->first;
       
       return (
-        prev_it->second.left + (conveyer.B - prev_it->first) +
+        prev_it->second.left + (conveyer.B - prev_it->first + 1) +
         prev_it->second.right + (next_right - conveyer.B)
       ) / 2;
   }
@@ -85,7 +85,7 @@ void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Co
     assert(next(left_iter) != travel.end());
 
     // The extra travel from dropping
-    left_iter->second.right += next(left_iter)->first - conveyer.A;
+    left_iter->second.right += next(left_iter)->first - conveyer.A - 1;
   }
   
   // Adjust the right interval's left travel to include travel underneath the current conveyer
@@ -105,7 +105,7 @@ void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Co
   }
 
   // Create data structure that will be used to walk backwards to find the minimum expected travel
-  nodes.emplace_back(left, right, conveyer.A, conveyer.B, left_iter->second.node_num, prev_right->second.node_num, 0, 0, 0);
+  nodes.emplace_back(left, right, conveyer.A, conveyer.B, left_iter->second.node_num, right_iter->second.node_num, 0, 0, 0);
 
   // erase all the elements that will be occluded by this conveyer
   travel.erase(next(left_iter), right_iter);
@@ -138,7 +138,7 @@ pair<map<int, ConveyerTravel>, vector<Node>> make_tree(vector<Conveyer>&& convey
     // Since items only travel if they fall strictly within the interior,
     // we can skip conveyers of length 1
     if (conveyer.A + 1 == conveyer.B) {
-#ifdef DEBUG
+#if DEBUG > 1
       cout << "Skipping conveyer " << conveyer.A << " " << conveyer.B << " " << conveyer.height << endl;
 #endif
        continue;
@@ -161,7 +161,7 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
   for (auto it = travel.begin(); it != travel.end(); it++) {
     int next_interval_start;
     if (next(it) == travel.end())
-      next_interval_start = 1000000;
+      next_interval_start = 1000001;
     else
       next_interval_start = next(it)->first;
     
@@ -179,26 +179,24 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
 
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
-    node.fraction_incoming = (interval_length) / 1e6;
+    node.fraction_incoming = interval_length;
 
     // We want to compute E[left_drop*1[ball_drops_on_this_belt] + travel_left_on_belt]
     // This is left_drop * P(ball_drops_on_this_belt) + \sum_{i=1}^{interval_length} i * P(ball drops at i)
     // The second term is (interval_length+1) * interval_length / 2 * fraction_incoming
     // Therefore, altogether we have (left_drop * interval_length+ (interval_length+1) * interval_length/2) * (1/1000000)
     // This simplifies to (left_drop + (interval_length+1)*0.5) * fraction_incoming
-    // Because fraction_incoming already takes into account interval_length, but moving left is artificially
-    // inflated by 1, we use interval_length - 1 only for the left term, not the right.
-    node.expected_travel_left = (it->second.left + (interval_length - 1)  * 0.5) * node.fraction_incoming;
+    node.expected_travel_left = (it->second.left + (interval_length + 1) * 0.5) * node.fraction_incoming;
     node.expected_travel_right = (it->second.right + (interval_length + 1) * 0.5) * node.fraction_incoming;
 
     // If we are changing the direction of the belt at random, half go right, half go left, so take the average
     // of the two terms to compute that expectation.
     double segment_expected_value = (node.expected_travel_left + node.expected_travel_right) * 0.5;
 
-#ifdef DEBUG
+#if DEBUG > 1
     cout << "Segment " << it->first
       << " [Node " << it->second.node_num << "] (l=" << it->second.left << ", r=" << it->second.right << ", len=" << interval_length << ") "
-      << " (expected_value=" << segment_expected_value << ")"
+      << " (l=" << node.expected_travel_left << ", r=" << node.expected_travel_right << ", expected_value=" << segment_expected_value << ")"
       << endl;
 #endif
 
@@ -206,6 +204,27 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
   }
   
   return cur_expected_value;
+}
+
+void propagate_expected_travel(Node& node, vector<Node>& nodes) {
+  if (node.left_node != -1) {
+    Node& left_node = nodes[node.left_node];
+    
+    left_node.fraction_incoming += node.fraction_incoming * 0.5;
+    left_node.expected_travel_left += (node.left_coord - left_node.left_coord + left_node.expected_value_left_drop) * node.fraction_incoming * 0.5;
+    left_node.expected_travel_right += (left_node.right_coord - node.left_coord + left_node.expected_value_right_drop) * node.fraction_incoming * 0.5;
+  }
+
+  if (node.right_node != -1) {
+    Node& right_node = nodes[node.right_node];
+    right_node.fraction_incoming += node.fraction_incoming * 0.5;
+    double left_travel_update = (node.right_coord - right_node.left_coord + right_node.expected_value_left_drop) * node.fraction_incoming * 0.5;
+    assert(left_travel_update >= 0.0);
+    right_node.expected_travel_left += left_travel_update;
+    double right_travel_update = (right_node.right_coord - node.right_coord + right_node.expected_value_right_drop) * node.fraction_incoming * 0.5;
+    assert(right_travel_update >= 0.0);
+    right_node.expected_travel_right += right_travel_update;
+  }
 }
 
 // Compute the largest savings in expected travel distance if we fix one belt.
@@ -233,35 +252,21 @@ double find_largest_belt_fixing_difference(vector<Node>& nodes) {
 
   for (auto it = nodes.rbegin(); it != nodes.rend(); it++) {
     if (it->fraction_incoming == 0) {
-#ifdef DEBUG
+#if DEBUG > 1
       cout << "Node " << (nodes.rend() - it - 1) << " has no incoming items" << endl;
 #endif
       continue;
     }
 
     // First, propagate the expected density over the conveyer downwards
-
-    if (it->left_node != -1) {
-      Node& left_node = nodes[it->left_node];
-      
-      left_node.fraction_incoming += it->fraction_incoming;
-      left_node.expected_travel_left += (it->left_coord - left_node.left_coord + left_node.expected_value_left_drop) * it->fraction_incoming;
-      left_node.expected_travel_right += (left_node.right_coord - it->left_coord + left_node.expected_value_right_drop) * it->fraction_incoming;
-    }
-
-    if (it->right_node != -1) {
-      Node& right_node = nodes[it->right_node];
-      right_node.fraction_incoming += it->fraction_incoming;
-      right_node.expected_travel_left += (it->right_coord - right_node.left_coord + right_node.expected_value_left_drop) * it->fraction_incoming;
-      right_node.expected_travel_right += (right_node.right_coord - it->right_coord + right_node.expected_value_right_drop) * it->fraction_incoming;
-    }
+    propagate_expected_travel(*it, nodes);
 
     // Now check the max difference
     double average = (it->expected_travel_left + it->expected_travel_right) * 0.5;
     double difference = max(average - it->expected_travel_left, average - it->expected_travel_right);
     max_difference = max(max_difference, difference);
 
-#ifdef DEBUG
+#if DEBUG > 1
     cout << "Node " << (nodes.rend() - it - 1) << " Max difference: " << max_difference << endl;
 #endif
   }
@@ -280,5 +285,5 @@ double getMinExpectedHorizontalTravelDistance(int N, vector<int> H, vector<int> 
   
   double expected_distance = calculate_expected_distance(travel, nodes);
   double max_difference = find_largest_belt_fixing_difference(nodes);
-  return expected_distance - max_difference;
+  return (expected_distance - max_difference) / 1000001;
 }

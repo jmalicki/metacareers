@@ -1,64 +1,82 @@
+#include <gtest/gtest.h>
 #include "conveyer.h"
-#include "simple_test.h"
 
 using namespace std;
 
-int main() {
-    SimpleTest test("Struct Tests");
-    
-    cout << "Running Struct Unit Tests for Conveyer Project\n" << endl;
-    
-    // Test Conveyer struct
-    cout << "--- Testing Conveyer Struct ---" << endl;
+// Test fixture for Conveyer struct tests
+class ConveyerStructTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        // Setup code if needed
+    }
+};
+
+// Test Conveyer struct
+TEST_F(ConveyerStructTest, ConveyerConstructor) {
     Conveyer c(10, 5, 15);
-    test.assert_equal(10, c.height, "Conveyer height");
-    test.assert_equal(5, c.A, "Conveyer A coordinate");
-    test.assert_equal(15, c.B, "Conveyer B coordinate");
-    
+    EXPECT_EQ(c.height, 10);
+    EXPECT_EQ(c.A, 5);
+    EXPECT_EQ(c.B, 15);
+}
+
+TEST_F(ConveyerStructTest, ConveyerMultipleInstances) {
+    Conveyer c1(10, 5, 15);
     Conveyer c2(5, 1, 10);
-    test.assert_equal(5, c2.height, "Conveyer2 height");
-    test.assert_equal(1, c2.A, "Conveyer2 A coordinate");
-    test.assert_equal(10, c2.B, "Conveyer2 B coordinate");
     
-    // Test ConveyerTravel struct
-    cout << "\n--- Testing ConveyerTravel Struct ---" << endl;
+    EXPECT_EQ(c1.height, 10);
+    EXPECT_EQ(c1.A, 5);
+    EXPECT_EQ(c1.B, 15);
+    
+    EXPECT_EQ(c2.height, 5);
+    EXPECT_EQ(c2.A, 1);
+    EXPECT_EQ(c2.B, 10);
+}
+
+// Test ConveyerTravel struct
+TEST_F(ConveyerStructTest, ConveyerTravelConstructor) {
     ConveyerTravel ct(1.5, 2.5, 3, true);
-    test.assert_equal(1.5, ct.left, "ConveyerTravel left");
-    test.assert_equal(2.5, ct.right, "ConveyerTravel right");
-    test.assert_equal(3, ct.node_num, "ConveyerTravel node_num");
-    test.assert_true(ct.ground, "ConveyerTravel ground flag");
-    
-    ConveyerTravel ct2(0.0, 1.0, 0, false);
-    test.assert_equal(0.0, ct2.left, "ConveyerTravel2 left");
-    test.assert_equal(1.0, ct2.right, "ConveyerTravel2 right");
-    test.assert_equal(0, ct2.node_num, "ConveyerTravel2 node_num");
-    test.assert_true(!ct2.ground, "ConveyerTravel2 non-ground flag");
-    
-    // Test Node struct
-    cout << "\n--- Testing Node Struct ---" << endl;
+    EXPECT_DOUBLE_EQ(ct.left, 1.5);
+    EXPECT_DOUBLE_EQ(ct.right, 2.5);
+    EXPECT_EQ(ct.node_num, 3);
+    EXPECT_TRUE(ct.ground);
+}
+
+TEST_F(ConveyerStructTest, ConveyerTravelNonGround) {
+    ConveyerTravel ct(0.0, 1.0, 0, false);
+    EXPECT_DOUBLE_EQ(ct.left, 0.0);
+    EXPECT_DOUBLE_EQ(ct.right, 1.0);
+    EXPECT_EQ(ct.node_num, 0);
+    EXPECT_FALSE(ct.ground);
+}
+
+// Test Node struct
+TEST_F(ConveyerStructTest, NodeConstructor) {
     Node n(1.0, 2.0, 10, 20, 1, 2, 0.5, 1.5, 0.1);
-    test.assert_equal(1.0, n.expected_value_left_drop, "Node expected_value_left_drop");
-    test.assert_equal(2.0, n.expected_value_right_drop, "Node expected_value_right_drop");
-    test.assert_equal(10, n.left_coord, "Node left_coord");
-    test.assert_equal(20, n.right_coord, "Node right_coord");
-    test.assert_equal(1, n.left_node, "Node left_node");
-    test.assert_equal(2, n.right_node, "Node right_node");
-    test.assert_equal(0.5, n.expected_travel_left, "Node expected_travel_left");
-    test.assert_equal(1.5, n.expected_travel_right, "Node expected_travel_right");
-    test.assert_equal(0.1, n.fraction_incoming, "Node fraction_incoming");
-    
-    Node n2(0.0, 0.0, 0, 0, -1, -1, 0.0, 0.0, 0.0);
-    test.assert_equal(0.0, n2.expected_value_left_drop, "Node2 expected_value_left_drop");
-    test.assert_equal(0.0, n2.expected_value_right_drop, "Node2 expected_value_right_drop");
-    test.assert_equal(0, n2.left_coord, "Node2 left_coord");
-    test.assert_equal(0, n2.right_coord, "Node2 right_coord");
-    test.assert_equal(-1, n2.left_node, "Node2 left_node");
-    test.assert_equal(-1, n2.right_node, "Node2 right_node");
-    test.assert_equal(0.0, n2.expected_travel_left, "Node2 expected_travel_left");
-    test.assert_equal(0.0, n2.expected_travel_right, "Node2 expected_travel_right");
-    test.assert_equal(0.0, n2.fraction_incoming, "Node2 fraction_incoming");
-    
-    test.print_summary();
-    
-    return test.get_failed_count() == 0 ? 0 : 1;
+    EXPECT_DOUBLE_EQ(n.expected_value_left_drop, 1.0);
+    EXPECT_DOUBLE_EQ(n.expected_value_right_drop, 2.0);
+    EXPECT_EQ(n.left_coord, 10);
+    EXPECT_EQ(n.right_coord, 20);
+    EXPECT_EQ(n.left_node, 1);
+    EXPECT_EQ(n.right_node, 2);
+    EXPECT_DOUBLE_EQ(n.expected_travel_left, 0.5);
+    EXPECT_DOUBLE_EQ(n.expected_travel_right, 1.5);
+    EXPECT_DOUBLE_EQ(n.fraction_incoming, 0.1);
+}
+
+TEST_F(ConveyerStructTest, NodeDefaultValues) {
+    Node n(0.0, 0.0, 0, 0, -1, -1, 0.0, 0.0, 0.0);
+    EXPECT_DOUBLE_EQ(n.expected_value_left_drop, 0.0);
+    EXPECT_DOUBLE_EQ(n.expected_value_right_drop, 0.0);
+    EXPECT_EQ(n.left_coord, 0);
+    EXPECT_EQ(n.right_coord, 0);
+    EXPECT_EQ(n.left_node, -1);
+    EXPECT_EQ(n.right_node, -1);
+    EXPECT_DOUBLE_EQ(n.expected_travel_left, 0.0);
+    EXPECT_DOUBLE_EQ(n.expected_travel_right, 0.0);
+    EXPECT_DOUBLE_EQ(n.fraction_incoming, 0.0);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

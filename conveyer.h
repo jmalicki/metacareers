@@ -18,9 +18,9 @@ struct Conveyer {
 
 // Represents the travel of a conveyer.
 struct ConveyerTravel {
-  // left coordinate of the conveyer
+  // expected drop off of left side of conveyer 
   double left;
-  // right coordinate of the conveyer
+  // expected drop off of right side of conveyer
   double right;
   // index of the node for this conveyer
   int32_t node_num; 
@@ -50,7 +50,7 @@ struct Node {
   // Expected value of travel from items on this conveyer if it only travels to the right
   double expected_travel_right; 
 
-  // The fraction of randomly dropped items that will be incoming to the node.  This will be a number between 0 and 1.
+  // The fraction of randomly dropped items that will be incoming to the node * 1e6 plus 1.  This will be a number between 0 and 1e6+1 inclusive.
   double fraction_incoming;
 
   Node(double expected_value_left_drop, double expected_value_right_drop, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) 
@@ -68,6 +68,7 @@ double get_right_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>
 void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Conveyer& conveyer, double left, double right);
 pair<map<int, ConveyerTravel>, vector<Node>> make_tree(vector<Conveyer>&& conveyers);
 double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vector<Node>& nodes);
+void propagate_expected_travel(Node& node, vector<Node>& nodes);
 double find_largest_belt_fixing_difference(vector<Node>& nodes);
 double getMinExpectedHorizontalTravelDistance(int N, vector<int> H, vector<int> A, vector<int> B);
 

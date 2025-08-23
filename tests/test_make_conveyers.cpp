@@ -1,69 +1,81 @@
+#include <gtest/gtest.h>
 #include "conveyer.h"
-#include "simple_test.h"
 
 using namespace std;
 
-int main() {
-    SimpleTest test("Make Conveyers Tests");
-    
-    cout << "Running make_conveyers Unit Tests for Conveyer Project\n" << endl;
-    
-    // Test make_conveyers function
-    cout << "--- Testing make_conveyers Function ---" << endl;
-    
-    // Test with multiple conveyers
+// Test fixture for make_conveyers function tests
+class MakeConveyersTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        // Setup code if needed
+    }
+};
+
+// Test make_conveyers function with multiple conveyers
+TEST_F(MakeConveyersTest, MultipleConveyers) {
     vector<int> H = {10, 20, 30};
     vector<int> A = {1, 5, 10};
     vector<int> B = {3, 8, 15};
     
     vector<Conveyer> conveyers = make_conveyers(3, std::move(H), std::move(A), std::move(B));
-    test.assert_equal(3, (int)conveyers.size(), "make_conveyers size");
-    test.assert_equal(10, conveyers[0].height, "make_conveyers first height");
-    test.assert_equal(1, conveyers[0].A, "make_conveyers first A");
-    test.assert_equal(3, conveyers[0].B, "make_conveyers first B");
     
-    test.assert_equal(20, conveyers[1].height, "make_conveyers second height");
-    test.assert_equal(5, conveyers[1].A, "make_conveyers second A");
-    test.assert_equal(8, conveyers[1].B, "make_conveyers second B");
+    EXPECT_EQ(conveyers.size(), 3);
+    EXPECT_EQ(conveyers[0].height, 10);
+    EXPECT_EQ(conveyers[0].A, 1);
+    EXPECT_EQ(conveyers[0].B, 3);
     
-    test.assert_equal(30, conveyers[2].height, "make_conveyers third height");
-    test.assert_equal(10, conveyers[2].A, "make_conveyers third A");
-    test.assert_equal(15, conveyers[2].B, "make_conveyers third B");
+    EXPECT_EQ(conveyers[1].height, 20);
+    EXPECT_EQ(conveyers[1].A, 5);
+    EXPECT_EQ(conveyers[1].B, 8);
     
-    // Test with single conveyer
-    vector<int> H_single = {5};
-    vector<int> A_single = {2};
-    vector<int> B_single = {7};
+    EXPECT_EQ(conveyers[2].height, 30);
+    EXPECT_EQ(conveyers[2].A, 10);
+    EXPECT_EQ(conveyers[2].B, 15);
+}
+
+// Test make_conveyers function with single conveyer
+TEST_F(MakeConveyersTest, SingleConveyer) {
+    vector<int> H = {5};
+    vector<int> A = {2};
+    vector<int> B = {7};
     
-    vector<Conveyer> single_conveyer = make_conveyers(1, std::move(H_single), std::move(A_single), std::move(B_single));
-    test.assert_equal(1, (int)single_conveyer.size(), "make_conveyers single size");
-    test.assert_equal(5, single_conveyer[0].height, "make_conveyers single height");
-    test.assert_equal(2, single_conveyer[0].A, "make_conveyers single A");
-    test.assert_equal(7, single_conveyer[0].B, "make_conveyers single B");
+    vector<Conveyer> single_conveyer = make_conveyers(1, std::move(H), std::move(A), std::move(B));
     
-    // Test with empty input
-    vector<int> H_empty = {};
-    vector<int> A_empty = {};
-    vector<int> B_empty = {};
+    EXPECT_EQ(single_conveyer.size(), 1);
+    EXPECT_EQ(single_conveyer[0].height, 5);
+    EXPECT_EQ(single_conveyer[0].A, 2);
+    EXPECT_EQ(single_conveyer[0].B, 7);
+}
+
+// Test make_conveyers function with empty input
+TEST_F(MakeConveyersTest, EmptyInput) {
+    vector<int> H = {};
+    vector<int> A = {};
+    vector<int> B = {};
     
-    vector<Conveyer> empty_conveyers = make_conveyers(0, std::move(H_empty), std::move(A_empty), std::move(B_empty));
-    test.assert_equal(0, (int)empty_conveyers.size(), "make_conveyers empty size");
+    vector<Conveyer> empty_conveyers = make_conveyers(0, std::move(H), std::move(A), std::move(B));
     
-    // Test with large coordinates
-    vector<int> H_large = {100, 200};
-    vector<int> A_large = {100000, 500000};
-    vector<int> B_large = {300000, 800000};
+    EXPECT_EQ(empty_conveyers.size(), 0);
+}
+
+// Test make_conveyers function with large coordinates
+TEST_F(MakeConveyersTest, LargeCoordinates) {
+    vector<int> H = {100, 200};
+    vector<int> A = {100000, 500000};
+    vector<int> B = {300000, 800000};
     
-    vector<Conveyer> large_conveyers = make_conveyers(2, std::move(H_large), std::move(A_large), std::move(B_large));
-    test.assert_equal(2, (int)large_conveyers.size(), "make_conveyers large size");
-    test.assert_equal(100, large_conveyers[0].height, "make_conveyers large first height");
-    test.assert_equal(100000, large_conveyers[0].A, "make_conveyers large first A");
-    test.assert_equal(300000, large_conveyers[0].B, "make_conveyers large first B");
-    test.assert_equal(200, large_conveyers[1].height, "make_conveyers large second height");
-    test.assert_equal(500000, large_conveyers[1].A, "make_conveyers large second A");
-    test.assert_equal(800000, large_conveyers[1].B, "make_conveyers large second B");
+    vector<Conveyer> large_conveyers = make_conveyers(2, std::move(H), std::move(A), std::move(B));
     
-    test.print_summary();
-    
-    return test.get_failed_count() == 0 ? 0 : 1;
+    EXPECT_EQ(large_conveyers.size(), 2);
+    EXPECT_EQ(large_conveyers[0].height, 100);
+    EXPECT_EQ(large_conveyers[0].A, 100000);
+    EXPECT_EQ(large_conveyers[0].B, 300000);
+    EXPECT_EQ(large_conveyers[1].height, 200);
+    EXPECT_EQ(large_conveyers[1].A, 500000);
+    EXPECT_EQ(large_conveyers[1].B, 800000);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

@@ -35,6 +35,7 @@ TEST_TRAVEL_SOURCES = tests/test_travel_functions.cpp conveyer.cpp
 TEST_TREE_SOURCES = tests/test_tree_functions.cpp conveyer.cpp
 TEST_CALC_SOURCES = tests/test_calculation_functions.cpp conveyer.cpp
 TEST_MAIN_FUNC_SOURCES = tests/test_main_function.cpp conveyer.cpp
+TEST_CASE_STEP_SOURCES = tests/test_case_step_by_step.cpp conveyer.cpp
 
 TEST_STRUCTS_TARGET = tests/test_conveyer_structs
 TEST_MAKE_CONVEYERS_TARGET = tests/test_make_conveyers
@@ -42,6 +43,7 @@ TEST_TRAVEL_TARGET = tests/test_travel_functions
 TEST_TREE_TARGET = tests/test_tree_functions
 TEST_CALC_TARGET = tests/test_calculation_functions
 TEST_MAIN_FUNC_TARGET = tests/test_main_function
+TEST_CASE_STEP_TARGET = tests/test_case_step_by_step
 
 # Default target
 all: debug
@@ -88,24 +90,27 @@ $(TEST_TARGET)-local: $(TEST_SOURCES)
 	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -Igoogletest/googletest/include -Igoogletest/googlemock/include \
 		googletest/build/lib/libgtest.a googletest/build/lib/libgtest_main.a -pthread -o $@ $^
 
-# Split test executables (debug versions with symbols)
+# Split test executables (debug versions with symbols and Google Test)
 $(TEST_STRUCTS_TARGET): $(TEST_STRUCTS_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAKE_CONVEYERS_TARGET): $(TEST_MAKE_CONVEYERS_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TRAVEL_TARGET): $(TEST_TRAVEL_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TREE_TARGET): $(TEST_TREE_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_CALC_TARGET): $(TEST_CALC_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAIN_FUNC_TARGET): $(TEST_MAIN_FUNC_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+
+$(TEST_CASE_STEP_TARGET): $(TEST_CASE_STEP_SOURCES)
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 # Run tests
 test: $(TEST_TARGET)
@@ -142,8 +147,11 @@ test-calc: $(TEST_CALC_TARGET)
 test-main: $(TEST_MAIN_FUNC_TARGET)
 	./$(TEST_MAIN_FUNC_TARGET)
 
+test-case-step: $(TEST_CASE_STEP_TARGET)
+	./$(TEST_CASE_STEP_TARGET)
+
 # Run all split tests
-test-split: test-structs test-make-conveyers test-travel test-tree test-calc test-main
+test-split: test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step
 	@echo "All split tests completed!"
 
 # Build Google Test from source (alternative to Homebrew)
@@ -160,7 +168,7 @@ build-gtest:
 # Clean build artifacts
 clean:
 	rm -f $(TARGET)_debug $(TARGET)_release $(TEST_TARGET) $(TEST_TARGET)-local $(SIMPLE_TEST_TARGET) a.out *.o
-	rm -f $(TEST_STRUCTS_TARGET) $(TEST_MAKE_CONVEYERS_TARGET) $(TEST_TRAVEL_TARGET) $(TEST_TREE_TARGET) $(TEST_CALC_TARGET) $(TEST_MAIN_FUNC_TARGET)
+	rm -f $(TEST_STRUCTS_TARGET) $(TEST_MAKE_CONVEYERS_TARGET) $(TEST_TRAVEL_TARGET) $(TEST_TREE_TARGET) $(TEST_CALC_TARGET) $(TEST_MAIN_FUNC_TARGET) $(TEST_CASE_STEP_TARGET)
 
 # Run debug version
 run: debug
@@ -208,6 +216,7 @@ help:
 	@echo "  test-tree  - Test make_tree and tree-related functions"
 	@echo "  test-calc  - Test calculation functions"
 	@echo "  test-main  - Test main getMinExpectedHorizontalTravelDistance function"
+	@echo "  test-case-step- Test case step by step functionality"
 	@echo "  run        - Build debug version and run"
 	@echo "  run-release- Build release version and run"
 	@echo "  install-deps- Install Google Test dependencies"
@@ -216,4 +225,4 @@ help:
 	@echo "  help       - Show this help message"
 
 # Phony targets
-.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main install-deps build-gtest help
+.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step install-deps build-gtest help
