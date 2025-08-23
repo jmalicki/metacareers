@@ -21,6 +21,8 @@ tests/test_travel_functions
 tests/test_tree_functions
 tests/test_calculation_functions
 tests/test_main_function
+tests/test_case_step_by_step
+tests/test_edge_cases
 
 # Debug symbols
 *.dSYM/

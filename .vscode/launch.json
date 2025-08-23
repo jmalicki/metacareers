@@ -132,6 +132,18 @@
             "environment": [],
             "externalConsole": false,
             "preLaunchTask": "build-test-case-step"
+        },
+        {
+            "name": "Debug Test Edge Cases",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_edge_cases",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "build-test-edge-cases"
         }
     ]
 }

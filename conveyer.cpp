@@ -176,9 +176,10 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
     // and the interval length will be 1.  Balls will fall onto the conveyer only at coordinate 2,
     // so this is the number we want.
     int interval_length = next_interval_start - it->first;
-
+    
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
+
     node.fraction_incoming = interval_length;
 
     // We want to compute E[left_drop*1[ball_drops_on_this_belt] + travel_left_on_belt]

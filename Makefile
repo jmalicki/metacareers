@@ -3,8 +3,8 @@
 
 # Compiler and flags
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic
-DEBUG_FLAGS = -g -O0 -DDEBUG -fno-omit-frame-pointer -fno-inline -fno-inline-functions
+CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -fsanitize=address -fsanitize=undefined
+DEBUG_FLAGS = -g -O0 -DDEBUG=2 -fno-omit-frame-pointer -fno-inline -fno-inline-functions
 RELEASE_FLAGS = -O2 -DNDEBUG
 
 # Google Test flags (you may need to install gtest: brew install googletest)
@@ -36,6 +36,7 @@ TEST_TREE_SOURCES = tests/test_tree_functions.cpp conveyer.cpp
 TEST_CALC_SOURCES = tests/test_calculation_functions.cpp conveyer.cpp
 TEST_MAIN_FUNC_SOURCES = tests/test_main_function.cpp conveyer.cpp
 TEST_CASE_STEP_SOURCES = tests/test_case_step_by_step.cpp conveyer.cpp
+TEST_EDGE_CASES_SOURCES = tests/test_edge_cases.cpp conveyer.cpp
 
 TEST_STRUCTS_TARGET = tests/test_conveyer_structs
 TEST_MAKE_CONVEYERS_TARGET = tests/test_make_conveyers
@@ -44,6 +45,7 @@ TEST_TREE_TARGET = tests/test_tree_functions
 TEST_CALC_TARGET = tests/test_calculation_functions
 TEST_MAIN_FUNC_TARGET = tests/test_main_function
 TEST_CASE_STEP_TARGET = tests/test_case_step_by_step
+TEST_EDGE_CASES_TARGET = tests/test_edge_cases
 
 # Default target
 all: debug
@@ -112,6 +114,9 @@ $(TEST_MAIN_FUNC_TARGET): $(TEST_MAIN_FUNC_SOURCES)
 $(TEST_CASE_STEP_TARGET): $(TEST_CASE_STEP_SOURCES)
 	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
+$(TEST_EDGE_CASES_TARGET): $(TEST_EDGE_CASES_SOURCES)
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+
 # Run tests
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
@@ -150,8 +155,11 @@ test-main: $(TEST_MAIN_FUNC_TARGET)
 test-case-step: $(TEST_CASE_STEP_TARGET)
 	./$(TEST_CASE_STEP_TARGET)
 
+test-edge-cases: $(TEST_EDGE_CASES_TARGET)
+	./$(TEST_EDGE_CASES_TARGET)
+
 # Run all split tests
-test-split: test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step
+test-split: test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step test-edge-cases
 	@echo "All split tests completed!"
 
 # Build Google Test from source (alternative to Homebrew)
@@ -168,7 +176,7 @@ build-gtest:
 # Clean build artifacts
 clean:
 	rm -f $(TARGET)_debug $(TARGET)_release $(TEST_TARGET) $(TEST_TARGET)-local $(SIMPLE_TEST_TARGET) a.out *.o
-	rm -f $(TEST_STRUCTS_TARGET) $(TEST_MAKE_CONVEYERS_TARGET) $(TEST_TRAVEL_TARGET) $(TEST_TREE_TARGET) $(TEST_CALC_TARGET) $(TEST_MAIN_FUNC_TARGET) $(TEST_CASE_STEP_TARGET)
+	rm -f $(TEST_STRUCTS_TARGET) $(TEST_MAKE_CONVEYERS_TARGET) $(TEST_TRAVEL_TARGET) $(TEST_TREE_TARGET) $(TEST_CALC_TARGET) $(TEST_MAIN_FUNC_TARGET) $(TEST_CASE_STEP_TARGET) $(TEST_EDGE_CASES_TARGET)
 
 # Run debug version
 run: debug
@@ -217,6 +225,7 @@ help:
 	@echo "  test-calc  - Test calculation functions"
 	@echo "  test-main  - Test main getMinExpectedHorizontalTravelDistance function"
 	@echo "  test-case-step- Test case step by step functionality"
+	@echo "  test-edge-cases- Test edge cases and boundary conditions"
 	@echo "  run        - Build debug version and run"
 	@echo "  run-release- Build release version and run"
 	@echo "  install-deps- Install Google Test dependencies"
@@ -225,4 +234,4 @@ help:
 	@echo "  help       - Show this help message"
 
 # Phony targets
-.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step install-deps build-gtest help
+.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step test-edge-cases install-deps build-gtest help
