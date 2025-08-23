@@ -92,7 +92,7 @@ void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Co
   // to the left
   if (prev_right->second.ground) {
     if (right_iter == travel.end() || right_iter->first > conveyer.B) {
-      right_iter =  travel.emplace(conveyer.B, ConveyerTravel(0, 0, prev_right->second.node_num, true)).first;
+      right_iter = travel.emplace(conveyer.B, ConveyerTravel(0, 0, prev_right->second.node_num, true)).first;
     }
   } else if (right_iter == travel.end() || right_iter->first > conveyer.B) {
     // this might be a wholly moot point, if this is entirely overlapped, but it's not
@@ -111,7 +111,7 @@ void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Co
   travel.erase(next(left_iter), right_iter);
 
   // now insert our new interval
-  travel.emplace(conveyer.A + 1, ConveyerTravel(left, right, false, nodes.size() - 1));
+  travel.emplace(conveyer.A + 1, ConveyerTravel(left, right, nodes.size() - 1, false));
 }
 
 // Turn sorted list of conveyers into map of travel.
@@ -137,8 +137,12 @@ pair<map<int, ConveyerTravel>, vector<Node>> make_tree(vector<Conveyer>&& convey
   for (Conveyer& conveyer : conveyers) {
     // Since items only travel if they fall strictly within the interior,
     // we can skip conveyers of length 1
-    if (conveyer.A + 1 == conveyer.B)
+    if (conveyer.A + 1 == conveyer.B) {
+#ifdef DEBUG
+      cout << "Skipping conveyer " << conveyer.A << " " << conveyer.B << " " << conveyer.height << endl;
+#endif
        continue;
+    }
     
     double left = get_left_travel(conveyer, travel);
     double right = get_right_travel(conveyer, travel);
@@ -175,22 +179,27 @@ double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vecto
 
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
-    node.fraction_incoming = (interval_length) / 1000000.;
+    node.fraction_incoming = (interval_length) / 1e6;
 
     // We want to compute E[left_drop*1[ball_drops_on_this_belt] + travel_left_on_belt]
     // This is left_drop * P(ball_drops_on_this_belt) + \sum_{i=1}^{interval_length} i * P(ball drops at i)
     // The second term is (interval_length+1) * interval_length / 2 * fraction_incoming
-    // Therefore, altogether we have (left_drop * interval_length+ (interval+lenth+1) * interval_length/2) * (1/1000000)
+    // Therefore, altogether we have (left_drop * interval_length+ (interval_length+1) * interval_length/2) * (1/1000000)
     // This simplifies to (left_drop + (interval_length+1)*0.5) * fraction_incoming
-    node.expected_travel_left = (it->second.left + (interval_length + 1)  * 0.5) * node.fraction_incoming;
+    // Because fraction_incoming already takes into account interval_length, but moving left is artificially
+    // inflated by 1, we use interval_length - 1 only for the left term, not the right.
+    node.expected_travel_left = (it->second.left + (interval_length - 1)  * 0.5) * node.fraction_incoming;
     node.expected_travel_right = (it->second.right + (interval_length + 1) * 0.5) * node.fraction_incoming;
 
     // If we are changing the direction of the belt at random, half go right, half go left, so take the average
     // of the two terms to compute that expectation.
     double segment_expected_value = (node.expected_travel_left + node.expected_travel_right) * 0.5;
 
-#ifdef DEBUG_OUTPUT 
-    cout << "Segment " << it->first << " (" << it->second.left << ", " << it->second.right << ", " << interval_length << ") " << segment_expected_value << endl;
+#ifdef DEBUG
+    cout << "Segment " << it->first
+      << " [Node " << it->second.node_num << "] (l=" << it->second.left << ", r=" << it->second.right << ", len=" << interval_length << ") "
+      << " (expected_value=" << segment_expected_value << ")"
+      << endl;
 #endif
 
     cur_expected_value += segment_expected_value;
@@ -224,6 +233,9 @@ double find_largest_belt_fixing_difference(vector<Node>& nodes) {
 
   for (auto it = nodes.rbegin(); it != nodes.rend(); it++) {
     if (it->fraction_incoming == 0) {
+#ifdef DEBUG
+      cout << "Node " << (nodes.rend() - it - 1) << " has no incoming items" << endl;
+#endif
       continue;
     }
 
@@ -249,8 +261,8 @@ double find_largest_belt_fixing_difference(vector<Node>& nodes) {
     double difference = max(average - it->expected_travel_left, average - it->expected_travel_right);
     max_difference = max(max_difference, difference);
 
-#ifdef DEBUG_OUTPUT
-    cout << "Max difference: " << max_difference << endl;
+#ifdef DEBUG
+    cout << "Node " << (nodes.rend() - it - 1) << " Max difference: " << max_difference << endl;
 #endif
   }
 
