@@ -22,7 +22,7 @@ TEST_F(TreeFunctionsTest, MakeTreeEmpty) {
     EXPECT_EQ(0, nodes_empty.size());
     
     // Test invariant: ground interval always exists at coordinate 0
-    auto ground_it = travel_empty.find(0);
+    auto ground_it = travel_empty.find(ConveyerTreeKey(0, 0));
     EXPECT_NE(ground_it, travel_empty.end());
     EXPECT_TRUE(ground_it->second.ground);
     EXPECT_EQ(-1, ground_it->second.node_num);
@@ -39,18 +39,18 @@ TEST_F(TreeFunctionsTest, MakeTreeSingle) {
     EXPECT_EQ(1, nodes_single.size());
     
     // Test invariant: ground interval is still there
-    auto ground_it = travel_single.find(0);
+    auto ground_it = travel_single.find(ConveyerTreeKey(0, 0));
     EXPECT_NE(ground_it, travel_single.end());
     EXPECT_TRUE(ground_it->second.ground);
     
-    // Test invariant: new interval starts at conveyer.A + 1
-    auto conveyer_interval = travel_single.find(6);
+    // Test invariant: new interval starts at conveyer.A
+    auto conveyer_interval = travel_single.find(ConveyerTreeKey(5, 10));
     EXPECT_NE(conveyer_interval, travel_single.end());
     EXPECT_FALSE(conveyer_interval->second.ground);
     EXPECT_EQ(0, conveyer_interval->second.node_num);
     
     // Test invariant: last interval is at conveyer.B (ground)
-    auto last_it = travel_single.find(15);
+    auto last_it = travel_single.find(ConveyerTreeKey(15, 0));
     EXPECT_NE(last_it, travel_single.end());
     EXPECT_TRUE(last_it->second.ground);
 }
@@ -62,8 +62,15 @@ TEST_F(TreeFunctionsTest, MakeTreeLengthOne) {
     auto& travel_length_one = result_length_one.first;
     auto& nodes_length_one = result_length_one.second;
     
-    EXPECT_EQ(1, travel_length_one.size());
-    EXPECT_EQ(0, nodes_length_one.size());
+    // Length 1 conveyers are allowed and should create nodes
+    EXPECT_EQ(3, travel_length_one.size());
+    EXPECT_EQ(1, nodes_length_one.size());
+    
+    // Test that the length 1 conveyer is properly represented
+    auto conveyer_interval = travel_length_one.find(ConveyerTreeKey(5, 10));
+    EXPECT_NE(conveyer_interval, travel_length_one.end());
+    EXPECT_FALSE(conveyer_interval->second.ground);
+    EXPECT_EQ(0, conveyer_interval->second.node_num);
 }
 
 // Test make_tree function with multiple conveyers
@@ -83,8 +90,8 @@ TEST_F(TreeFunctionsTest, MakeTreeMultiple) {
     EXPECT_EQ(18, nodes_multiple[1].right_coord);
     
     // Test invariant: map keys represent leftmost coordinate that can fall onto conveyer
-    EXPECT_NE(travel_multiple.find(6), travel_multiple.end());
-    EXPECT_NE(travel_multiple.find(9), travel_multiple.end());
+    EXPECT_NE(travel_multiple.find(ConveyerTreeKey(5, 10)), travel_multiple.end());
+    EXPECT_NE(travel_multiple.find(ConveyerTreeKey(8, 20)), travel_multiple.end());
     
     // Test invariant: intervals are properly connected
     EXPECT_GE(nodes_multiple[0].left_node, -1);
@@ -100,12 +107,34 @@ TEST_F(TreeFunctionsTest, MakeTreeOverlapping) {
     auto& travel_overlap = result_overlap.first;
     auto& nodes_overlap = result_overlap.second;
     
-    EXPECT_GE(travel_overlap.size(), 3);
+    // Test invariant: overlapping conveyers at same height are handled properly
+    EXPECT_EQ(5, travel_overlap.size());
     EXPECT_EQ(2, nodes_overlap.size());
     
-    // Test invariant: overlapping conveyers at same height are handled
-    EXPECT_TRUE(nodes_overlap[0].left_coord == 5 || nodes_overlap[0].left_coord == 7);
-    EXPECT_TRUE(nodes_overlap[1].left_coord == 5 || nodes_overlap[1].left_coord == 7);
+    // Test invariant: both conveyers are represented in the tree
+    EXPECT_NE(travel_overlap.find(ConveyerTreeKey(5, 10)), travel_overlap.end());
+    EXPECT_NE(travel_overlap.find(ConveyerTreeKey(7, 10)), travel_overlap.end());
+}
+
+// Test make_tree function with nested conveyers
+TEST_F(TreeFunctionsTest, MakeTreeNested) {
+    vector<Conveyer> nested_conveyers = {Conveyer(10, 5, 15), Conveyer(20, 7, 13)};
+    auto result_nested = make_tree(std::move(nested_conveyers));
+    auto& travel_nested = result_nested.first;
+    auto& nodes_nested = result_nested.second;
+    
+    EXPECT_EQ(5, travel_nested.size());
+    EXPECT_EQ(2, nodes_nested.size());
+    
+    // Test invariant: nested conveyers are properly connected
+    EXPECT_EQ(5, nodes_nested[0].left_coord);
+    EXPECT_EQ(15, nodes_nested[0].right_coord);
+    EXPECT_EQ(7, nodes_nested[1].left_coord);
+    EXPECT_EQ(13, nodes_nested[1].right_coord);
+    
+    // Test invariant: higher conveyer references lower conveyer
+    EXPECT_EQ(0, nodes_nested[1].left_node);
+    EXPECT_EQ(0, nodes_nested[1].right_node);
 }
 
 int main(int argc, char **argv) {

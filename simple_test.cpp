@@ -88,7 +88,7 @@ int main() {
     test.assert_equal(2, n.right_node, "Node right_node");
     test.assert_equal(0.5, n.expected_travel_left, "Node expected_travel_left");
     test.assert_equal(1.5, n.expected_travel_right, "Node expected_travel_right");
-    test.assert_equal(0.1, n.fraction_incoming, "Node fraction_incoming");
+    test.assert_equal(0.1, n.fraction_incoming_scaled, "Node fraction_incoming_scaled");
     
     // Test make_conveyers function
     vector<int> H = {10, 20, 30};

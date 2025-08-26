@@ -60,7 +60,7 @@ TEST_F(ConveyerStructTest, NodeConstructor) {
     EXPECT_EQ(n.right_node, 2);
     EXPECT_DOUBLE_EQ(n.expected_travel_left, 0.5);
     EXPECT_DOUBLE_EQ(n.expected_travel_right, 1.5);
-    EXPECT_DOUBLE_EQ(n.fraction_incoming, 0.1);
+    EXPECT_DOUBLE_EQ(n.fraction_incoming_scaled, 0.1);
 }
 
 TEST_F(ConveyerStructTest, NodeDefaultValues) {
@@ -73,7 +73,7 @@ TEST_F(ConveyerStructTest, NodeDefaultValues) {
     EXPECT_EQ(n.right_node, -1);
     EXPECT_DOUBLE_EQ(n.expected_travel_left, 0.0);
     EXPECT_DOUBLE_EQ(n.expected_travel_right, 0.0);
-    EXPECT_DOUBLE_EQ(n.fraction_incoming, 0.0);
+    EXPECT_DOUBLE_EQ(n.fraction_incoming_scaled, 0.0);
 }
 
 int main(int argc, char **argv) {

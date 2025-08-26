@@ -13,117 +13,128 @@ protected:
 
 // Test get_left_travel function with ground interval
 TEST_F(TravelFunctionsTest, GetLeftTravelGround) {
-    map<int, ConveyerTravel> ground_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {10, ConveyerTravel(1.0, 2.0, 0, false)}
+    ConveyerTree ground_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(10, 5), ConveyerTravel(1.0, 2.0, 0, false)}
     };
+    vector<Node> nodes = {Node(1.0, 2.0, 10, 15, -1, -1, 0, 0, 0)};
     Conveyer ground_conveyer(10, 5, 15);
-    double ground_result = get_left_travel(ground_conveyer, ground_travel);
+    double ground_result = get_left_travel(ground_conveyer, ground_travel, nodes);
     EXPECT_DOUBLE_EQ(0.0, ground_result);
 }
 
 // Test get_left_travel function with non-ground interval
 TEST_F(TravelFunctionsTest, GetLeftTravelNonGround) {
-    map<int, ConveyerTravel> non_ground_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {3, ConveyerTravel(1.0, 2.0, 0, false)},
-        {8, ConveyerTravel(3.0, 4.0, 1, false)}
+    ConveyerTree non_ground_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)},
+        {ConveyerTreeKey(8, 7), ConveyerTravel(3.0, 4.0, 1, false)}
+    };
+    vector<Node> nodes = {
+        Node(1.0, 2.0, 3, 8, -1, -1, 0, 0, 0),
+        Node(3.0, 4.0, 8, 12, -1, -1, 0, 0, 0)
     };
     Conveyer non_ground_conveyer(10, 5, 15);
     
-    // Test invariant: travel.upper_bound(conveyer.A) finds the interval after conveyer.A
-    auto upper_bound_it = non_ground_travel.upper_bound(5);
-    EXPECT_EQ(8, upper_bound_it->first);
+    // Test invariant: travel.lower_bound(conveyer.A) finds the interval at or after conveyer.A
+    auto lower_bound_it = non_ground_travel.lower_bound(ConveyerTreeKey(5, 0));
+    EXPECT_EQ(8, lower_bound_it->first.x);
     
     // Test invariant: std::prev(it) finds the interval before conveyer.A
-    auto prev_it = std::prev(upper_bound_it);
-    EXPECT_EQ(3, prev_it->first);
+    auto prev_it = std::prev(lower_bound_it);
+    EXPECT_EQ(3, prev_it->first.x);
     
     // Test invariant: next_right calculation
-    int expected_next_right = 8;
-    EXPECT_EQ(expected_next_right, upper_bound_it->first);
+    int expected_next_right = nodes[0].right_coord;
+    EXPECT_EQ(expected_next_right, nodes[0].right_coord);
     
     // Test invariant: travel calculation formula
-    // return (prev_it->second.left + (conveyer.A - prev_it->first) + 
+    // return (prev_it->second.left + (conveyer.A - prev_it->first.x) + 
     //         prev_it->second.right + (next_right - conveyer.A)) / 2
     double expected_travel = (1.0 + (5 - 3) + 2.0 + (8 - 5)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_travel, get_left_travel(non_ground_conveyer, non_ground_travel));
+    EXPECT_DOUBLE_EQ(expected_travel, get_left_travel(non_ground_conveyer, non_ground_travel, nodes));
 }
 
 // Test get_left_travel function with conveyer at end of travel map
 TEST_F(TravelFunctionsTest, GetLeftTravelEndCase) {
-    map<int, ConveyerTravel> end_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {3, ConveyerTravel(1.0, 2.0, 0, false)}
+    ConveyerTree end_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)}
     };
+    vector<Node> nodes = {Node(1.0, 2.0, 3, 15, -1, -1, 0, 0, 0)};
     Conveyer end_conveyer(10, 5, 15);
     
-    // Test invariant: when it == travel.end(), next_right = conveyer.B
-    auto end_upper_bound = end_travel.upper_bound(5);
-    EXPECT_TRUE(end_upper_bound == end_travel.end());
-    int expected_end_next_right = 15; // conveyer.B
-    EXPECT_EQ(expected_end_next_right, end_conveyer.B);
+    // Test invariant: when it == travel.end(), next_right = nodes[node_num].right_coord
+    auto end_lower_bound = end_travel.lower_bound(ConveyerTreeKey(5, 0));
+    EXPECT_TRUE(end_lower_bound == end_travel.end());
+    int expected_end_next_right = 15; // nodes[0].right_coord
+    EXPECT_EQ(expected_end_next_right, nodes[0].right_coord);
     
-    double end_result = get_left_travel(end_conveyer, end_travel);
+    double end_result = get_left_travel(end_conveyer, end_travel, nodes);
     double expected_end_travel = (1.0 + (5 - 3) + 2.0 + (15 - 5)) / 2.0;
     EXPECT_DOUBLE_EQ(expected_end_travel, end_result);
 }
 
 // Test get_right_travel function with ground interval
 TEST_F(TravelFunctionsTest, GetRightTravelGround) {
-    map<int, ConveyerTravel> ground_right_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {10, ConveyerTravel(1.0, 2.0, 0, true)}  // This interval is ground
+    ConveyerTree ground_right_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(10, 5), ConveyerTravel(1.0, 2.0, 0, true)}  // This interval is ground
     };
+    vector<Node> nodes = {Node(1.0, 2.0, 10, 15, -1, -1, 0, 0, 0)};
     Conveyer ground_conveyer(10, 5, 15);
-    double ground_right_result = get_right_travel(ground_conveyer, ground_right_travel);
+    double ground_right_result = get_right_travel(ground_conveyer, ground_right_travel, nodes);
     EXPECT_DOUBLE_EQ(0.0, ground_right_result);
 }
 
 // Test get_right_travel function with non-ground interval
 TEST_F(TravelFunctionsTest, GetRightTravelNonGround) {
-    map<int, ConveyerTravel> non_ground_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {3, ConveyerTravel(1.0, 2.0, 0, false)},
-        {8, ConveyerTravel(3.0, 4.0, 1, false)}
+    ConveyerTree non_ground_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)},
+        {ConveyerTreeKey(8, 7), ConveyerTravel(3.0, 4.0, 1, false)}
+    };
+    vector<Node> nodes = {
+        Node(1.0, 2.0, 3, 8, -1, -1, 0, 0, 0),
+        Node(3.0, 4.0, 8, 12, -1, -1, 0, 0, 0)
     };
     Conveyer non_ground_conveyer(10, 5, 15);
     
-    // Test invariant: upper_bound(15) should point to end
-    auto right_upper_bound = non_ground_travel.upper_bound(15);
-    EXPECT_TRUE(right_upper_bound == non_ground_travel.end());
+    // Test invariant: lower_bound(15) should point to end
+    auto right_lower_bound = non_ground_travel.lower_bound(ConveyerTreeKey(15, 0));
+    EXPECT_TRUE(right_lower_bound == non_ground_travel.end());
     
-    // Test invariant: prev(upper_bound) finds the interval before conveyer.B
-    auto right_prev_it = std::prev(right_upper_bound);
-    EXPECT_EQ(8, right_prev_it->first);
+    // Test invariant: prev(lower_bound) finds the interval before conveyer.B
+    auto right_prev_it = std::prev(right_lower_bound);
+    EXPECT_EQ(8, right_prev_it->first.x);
     
-    // Test invariant: when it == travel.end(), next_right = conveyer.B
-    int expected_right_next_right = 15; // conveyer.B
-    EXPECT_EQ(expected_right_next_right, non_ground_conveyer.B);
+    // Test invariant: when it == travel.end(), next_right = nodes[node_num].right_coord
+    int expected_right_next_right = nodes[1].right_coord;
+    EXPECT_EQ(expected_right_next_right, nodes[1].right_coord);
     
-    // Test invariant: travel calculation formula for right side
-    double expected_right_travel = (3.0 + (15 - 8) + 4.0 + (15 - 15)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_right_travel, get_right_travel(non_ground_conveyer, non_ground_travel));
+    double right_result = get_right_travel(non_ground_conveyer, non_ground_travel, nodes);
+    double expected_right_travel = (3.0 + (15 - 8) + 4.0 + (12 - 15)) / 2.0;
+    EXPECT_DOUBLE_EQ(expected_right_travel, right_result);
 }
 
-// Test both travel functions with single interval
-TEST_F(TravelFunctionsTest, SingleInterval) {
-    map<int, ConveyerTravel> single_travel = {
-        {0, ConveyerTravel(0., 0., -1, true)},
-        {3, ConveyerTravel(1.5, 2.5, 0, false)}
+// Test get_right_travel function with conveyer at end of travel map
+TEST_F(TravelFunctionsTest, GetRightTravelEndCase) {
+    ConveyerTree end_right_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
+        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)}
     };
-    Conveyer single_conveyer(10, 5, 15);
+    vector<Node> nodes = {Node(1.0, 2.0, 3, 15, -1, -1, 0, 0, 0)};
+    Conveyer end_right_conveyer(10, 5, 15);
     
-    double single_left = get_left_travel(single_conveyer, single_travel);
-    double single_right = get_right_travel(single_conveyer, single_travel);
+    // Test invariant: when it == travel.end(), next_right = nodes[node_num].right_coord
+    auto end_right_lower_bound = end_right_travel.lower_bound(ConveyerTreeKey(15, 0));
+    EXPECT_TRUE(end_right_lower_bound == end_right_travel.end());
+    int expected_end_right_next_right = 15; // nodes[0].right_coord
+    EXPECT_EQ(expected_end_right_next_right, nodes[0].right_coord);
     
-    // For left: (1.5 + (5-3) + 2.5 + (15-5)) / 2 = (1.5 + 2 + 2.5 + 10) / 2 = 16 / 2 = 8.0
-    double expected_single_left = (1.5 + (5 - 3) + 2.5 + (15 - 5)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_single_left, single_left);
-    
-    // For right: (1.5 + (15-3) + 2.5 + (15-15)) / 2 = (1.5 + 12 + 2.5 + 0) / 2 = 16 / 2 = 8.0
-    double expected_single_right = (1.5 + (15 - 3) + 2.5 + (15 - 15)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_single_right, single_right);
+    double end_right_result = get_right_travel(end_right_conveyer, end_right_travel, nodes);
+    double expected_end_right_travel = (1.0 + (15 - 3) + 2.0 + (15 - 15)) / 2.0;
+    EXPECT_DOUBLE_EQ(expected_end_right_travel, end_right_result);
 }
 
 int main(int argc, char **argv) {

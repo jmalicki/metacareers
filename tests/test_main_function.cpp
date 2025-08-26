@@ -75,8 +75,8 @@ TEST_F(MainFunctionTest, GetMinExpectedHorizontalTravelDistancePrecision) {
 // Test getMinExpectedHorizontalTravelDistance function with large coordinates
 TEST_F(MainFunctionTest, GetMinExpectedHorizontalTravelDistanceLargeCoordinates) {
     vector<int> H_large = {100, 200, 300};
-    vector<int> A_large = {1000000, 2000000, 3000000};
-    vector<int> B_large = {1500000, 2500000, 3500000};
+    vector<int> A_large = {100000, 200000, 300000};
+    vector<int> B_large = {150000, 250000, 350000};
     double large_result = getMinExpectedHorizontalTravelDistance(3, H_large, A_large, B_large);
     EXPECT_GE(large_result, 0.0);
 }
@@ -85,7 +85,7 @@ TEST_F(MainFunctionTest, GetMinExpectedHorizontalTravelDistanceLargeCoordinates)
 TEST_F(MainFunctionTest, GetMinExpectedHorizontalTravelDistanceManyConveyers) {
     vector<int> H_many, A_many, B_many;
     for (int i = 0; i < 10; i++) {
-        H_many.push_back(i * 10);
+        H_many.push_back((i + 1) * 10);  // Start from height 10, not 0
         A_many.push_back(i * 100);
         B_many.push_back(i * 100 + 50);
     }

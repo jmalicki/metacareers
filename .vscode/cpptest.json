@@ -1,0 +1,103 @@
+{
+    "version": "1.0.0",
+    "configurations": [
+        {
+            "name": "C++ Tests",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_conveyer_structs",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-structs",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Make Conveyers",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_make_conveyers",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-make-conveyers",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Travel Functions",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_travel_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-travel",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Tree Functions",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_tree_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-tree",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Calculation Functions",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_calculation_functions",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-calc",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Main Function",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_main_function",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-main-func",
+            "testFramework": "gtest"
+        },
+        {
+            "name": "C++ Tests - Edge Cases",
+            "type": "cpptest",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests/test_edge_cases",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build-test-edge-cases",
+            "testFramework": "gtest"
+        }
+    ]
+}

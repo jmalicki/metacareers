@@ -52,7 +52,7 @@ Represents a node in the acyclic directed graph of conveyers:
 - `right_node` - Number of node that items falling off the right will fall onto
 - `expected_travel_left` - Expected value of travel from items on this conveyer if it only travels to the left
 - `expected_travel_right` - Expected value of travel from items on this conveyer if it only travels to the right
-- `fraction_incoming` - The fraction of randomly dropped items that will be incoming to the node (between 0 and 1)
+- `fraction_incoming_scaled` - The fraction of randomly dropped items that will be incoming to the node, scaled by 1e6 to represent interval length directly (between 0 and 1e6)
 
 ## Building the Project
 

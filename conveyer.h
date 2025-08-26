@@ -50,24 +50,41 @@ struct Node {
   // Expected value of travel from items on this conveyer if it only travels to the right
   double expected_travel_right; 
 
-  // The fraction of randomly dropped items that will be incoming to the node * 1e6 plus 1.  This will be a number between 0 and 1e6+1 inclusive.
-  double fraction_incoming;
+  // The fraction of randomly dropped items that will be incoming to the node * 1e6.  This will be a number between 0 and 1e6 inclusive.
+  double fraction_incoming_scaled;
 
-  Node(double expected_value_left_drop, double expected_value_right_drop, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming) 
+  Node(double expected_value_left_drop, double expected_value_right_drop, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming_scaled) 
     : expected_value_left_drop(expected_value_left_drop), expected_value_right_drop(expected_value_right_drop), 
       left_coord(left_coord), right_coord(right_coord), 
       left_node(left_node), right_node(right_node), 
       expected_travel_left(expected_travel_left), expected_travel_right(expected_travel_right), 
-      fraction_incoming(fraction_incoming) {}
+      fraction_incoming_scaled(fraction_incoming_scaled) {}
 };
+
+struct ConveyerTreeKey {
+  int32_t x;
+  int32_t height;
+
+  ConveyerTreeKey(int32_t x, int32_t height) : x(x), height(height) {}
+
+  bool operator<(const ConveyerTreeKey& other) const {
+    return x < other.x || (x == other.x && height < other.height);
+  }
+
+  bool operator==(const ConveyerTreeKey& other) const {
+    return x == other.x && height == other.height;
+  }
+};
+
+typedef map<ConveyerTreeKey, ConveyerTravel> ConveyerTree;
 
 // Function declarations
 vector<Conveyer> make_conveyers(int N, vector<int>&& H, vector<int>&& A, vector<int>&& B);
-double get_left_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>& travel);
-double get_right_travel(const Conveyer& conveyer, const map<int, ConveyerTravel>& travel);
-void insert_tree(map<int, ConveyerTravel>& travel, vector<Node>& nodes, const Conveyer& conveyer, double left, double right);
-pair<map<int, ConveyerTravel>, vector<Node>> make_tree(vector<Conveyer>&& conveyers);
-double calculate_expected_distance(const map<int, ConveyerTravel>& travel, vector<Node>& nodes);
+double get_left_travel(const Conveyer& conveyer, const ConveyerTree& travel, const vector<Node>& nodes);
+double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, const vector<Node>& nodes);
+void insert_tree(ConveyerTree& travel, vector<Node>& nodes, const Conveyer& conveyer, double left, double right);
+pair<ConveyerTree, vector<Node>> make_tree(vector<Conveyer>&& conveyers);
+double calculate_expected_distance(const map<ConveyerTreeKey, ConveyerTravel>& travel, vector<Node>& nodes);
 void propagate_expected_travel(Node& node, vector<Node>& nodes);
 double find_largest_belt_fixing_difference(vector<Node>& nodes);
 double getMinExpectedHorizontalTravelDistance(int N, vector<int> H, vector<int> A, vector<int> B);

@@ -7,10 +7,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/conveyer_debug",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-debug"
         },
         {
@@ -19,10 +16,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/conveyer_debug",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": true,
             "preLaunchTask": "build-debug"
         },
         {
@@ -31,10 +25,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/conveyer_test",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test"
         },
         {
@@ -43,10 +34,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/simple_test",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-simple-test"
         },
         {
@@ -55,10 +43,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_structs",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-structs"
         },
         {
@@ -67,10 +52,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_make_conveyers",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-make-conveyers"
         },
         {
@@ -79,10 +61,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_travel_functions",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-travel"
         },
         {
@@ -91,10 +70,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_tree_functions",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-tree"
         },
         {
@@ -103,10 +79,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_calculation_functions",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-calc"
         },
         {
@@ -115,10 +88,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_main_function",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-main"
         },
         {
@@ -127,10 +97,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_case_step_by_step",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-case-step"
         },
         {
@@ -139,10 +106,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/tests/test_edge_cases",
             "args": [],
-            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
-            "environment": [],
-            "externalConsole": false,
             "preLaunchTask": "build-test-edge-cases"
         }
     ]

@@ -64,7 +64,7 @@ run_test() {
 echo -e "${YELLOW}Building test files...${NC}"
 for test_file in "${TEST_FILES[@]}"; do
     echo "Building ${test_file}..."
-    g++ -std=c++17 -Wall -Wextra -pedantic -o ${test_file} ${test_file}.cpp ../foo.cpp -I..
+    g++ -std=c++17 -Wall -Wextra -pedantic -o ${test_file} ${test_file}.cpp ../conveyer.cpp -I..
 done
 echo ""
 
