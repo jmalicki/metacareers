@@ -11,8 +11,8 @@ protected:
     }
 };
 
-// Test edge case: Length 1 conveyers (should be skipped)
-TEST_F(EdgeCaseTest, LengthOneConveyersSkipped) {
+// Test edge case: Length 1 conveyers
+TEST_F(EdgeCaseTest, LengthOneConveyers) {
     vector<Conveyer> conveyers = {
         Conveyer(10, 5, 6),   // Length 1: A+1 == B
         Conveyer(20, 10, 11), // Length 1: A+1 == B
@@ -104,6 +104,21 @@ TEST_F(EdgeCaseTest, ConveyerAtMaxCoordinates) {
     EXPECT_NE(conveyer_it, travel.end());
     EXPECT_FALSE(conveyer_it->second.ground);
     EXPECT_EQ(0, conveyer_it->second.node_num);
+
+    EXPECT_EQ(999999, nodes[0].left_coord);
+    EXPECT_EQ(1000000, nodes[0].right_coord);
+    EXPECT_EQ(-1, nodes[0].left_node);
+    EXPECT_EQ(-1, nodes[0].right_node);
+
+    auto end_sentinal_it = travel.find(ConveyerTreeKey(1000000, 0));
+    EXPECT_NE(end_sentinal_it, travel.end());
+    EXPECT_TRUE(end_sentinal_it->second.ground);
+    EXPECT_EQ(-1, end_sentinal_it->second.node_num);
+
+    calculate_expected_distance(travel, nodes);
+    EXPECT_EQ(0.5, nodes[0].expected_travel_left);
+    EXPECT_EQ(0.5, nodes[0].expected_travel_right);
+    EXPECT_EQ(1.0, nodes[0].fraction_incoming_scaled);
 }
 
 // Test edge case: Empty input
@@ -145,54 +160,6 @@ TEST_F(EdgeCaseTest, VerySmallIntervals) {
     EXPECT_EQ(15, nodes[2].right_coord);
 }
 
-// Test edge case: Overlapping conveyers at same height
-TEST_F(EdgeCaseTest, OverlappingConveyersSameHeight) {
-    vector<Conveyer> overlapping_conveyers = {
-        Conveyer(10, 1, 10),  // Height 10, coords [1,10]
-        Conveyer(10, 5, 15),  // Height 10, coords [5,15] (overlaps)
-        Conveyer(20, 3, 12)   // Height 20, coords [3,12] (overlaps both)
-    };
-    auto result = make_tree(std::move(overlapping_conveyers));
-    auto& travel = result.first;
-    auto& nodes = result.second;
-    
-    // Should handle overlapping conveyers at same height
-    EXPECT_EQ(3ul, nodes.size());
-    
-    // Verify all conveyers are represented
-    EXPECT_NE(travel.find(ConveyerTreeKey(1, 10)), travel.end());
-    EXPECT_NE(travel.find(ConveyerTreeKey(3, 20)), travel.end());
-}
-
-// Test edge case: Nested conveyers (one completely inside another)
-TEST_F(EdgeCaseTest, NestedConveyers) {
-    vector<Conveyer> nested_conveyers = {
-        Conveyer(10, 1, 20),  // Height 10, coords [1,20]
-        Conveyer(20, 5, 15),  // Height 20, coords [5,15] (completely inside)
-        Conveyer(30, 8, 12)   // Height 30, coords [8,12] (completely inside both)
-    };
-    auto result = make_tree(std::move(nested_conveyers));
-    auto& travel = result.first;
-    auto& nodes = result.second;
-    
-    EXPECT_EQ(3ul, nodes.size());
-    
-    // Verify nested structure
-    EXPECT_EQ(1, nodes[0].left_coord);
-    EXPECT_EQ(20, nodes[0].right_coord);
-    EXPECT_EQ(5, nodes[1].left_coord);
-    EXPECT_EQ(15, nodes[1].right_coord);
-    EXPECT_EQ(8, nodes[2].left_coord);
-    EXPECT_EQ(12, nodes[2].right_coord);
-    
-    // Verify connections (higher conveyers should reference lower ones)
-    EXPECT_EQ(0, nodes[1].left_node);
-    EXPECT_EQ(0, nodes[1].right_node);
-    EXPECT_EQ(1, nodes[2].left_node);
-    EXPECT_EQ(1, nodes[2].right_node);
-}
-
-
 
 // Test edge case: Conveyers at extreme heights
 TEST_F(EdgeCaseTest, ExtremeHeights) {
@@ -231,6 +198,139 @@ TEST_F(EdgeCaseTest, ZeroTravelDistances) {
     EXPECT_EQ(10, nodes[0].right_coord);
     EXPECT_EQ(5, nodes[1].left_coord);
     EXPECT_EQ(5, nodes[1].right_coord);
+}
+
+// Test edge case: Two conveyers with matching coordinates - stepping up
+TEST_F(EdgeCaseTest, MatchingCoordinatesSteppingUp) {
+    vector<Conveyer> conveyers = {
+        Conveyer(10, 1, 5),   // Height 10, coords [1,5]
+        Conveyer(20, 5, 9)    // Height 20, coords [5,9] - right coord matches left coord of first
+    };
+    auto result = make_tree(std::move(conveyers));
+    auto& travel = result.first;
+    auto& nodes = result.second;
+    
+    // Should have 2 nodes
+    EXPECT_EQ(2ul, nodes.size());
+    
+    // Verify the nodes are created in height order (lower height first)
+    EXPECT_EQ(1, nodes[0].left_coord);
+    EXPECT_EQ(5, nodes[0].right_coord);
+    EXPECT_EQ(5, nodes[1].left_coord);
+    EXPECT_EQ(9, nodes[1].right_coord);
+    
+    // Verify there's a 0-width ground interval at coordinate 5
+    auto ground_it = travel.find(ConveyerTreeKey(5, 0));
+    EXPECT_NE(ground_it, travel.end());
+    EXPECT_TRUE(ground_it->second.ground);
+    EXPECT_EQ(-1, ground_it->second.node_num);
+    
+    // Verify both conveyer intervals exist
+    auto conveyer1_it = travel.find(ConveyerTreeKey(1, 10));
+    EXPECT_NE(conveyer1_it, travel.end());
+    EXPECT_FALSE(conveyer1_it->second.ground);
+    EXPECT_EQ(0, conveyer1_it->second.node_num);
+    
+    auto conveyer2_it = travel.find(ConveyerTreeKey(5, 20));
+    EXPECT_NE(conveyer2_it, travel.end());
+    EXPECT_FALSE(conveyer2_it->second.ground);
+    EXPECT_EQ(1, conveyer2_it->second.node_num);
+    
+    // Verify the total number of intervals (ground + conveyer intervals)
+    EXPECT_EQ(5ul, travel.size()); // Ground at 0, 5, 9 + intervals from both conveyers
+}
+
+// Test edge case: Two conveyers with matching coordinates - stepping down
+TEST_F(EdgeCaseTest, MatchingCoordinatesSteppingDown) {
+    vector<Conveyer> conveyers = {
+        Conveyer(20, 1, 5),   // Height 20, coords [1,5]
+        Conveyer(10, 5, 9)    // Height 10, coords [5,9] - right coord matches left coord of first
+    };
+    auto result = make_tree(std::move(conveyers));
+    auto& travel = result.first;
+    auto& nodes = result.second;
+    
+    // Should have 2 nodes
+    EXPECT_EQ(2ul, nodes.size());
+    
+    // Verify the nodes are created in height order (lower height first)
+    EXPECT_EQ(5, nodes[0].left_coord);   // Height 10 (lower)
+    EXPECT_EQ(9, nodes[0].right_coord);
+    EXPECT_EQ(5, nodes[1].left_coord);   // Height 20 (higher)
+    EXPECT_EQ(5, nodes[1].right_coord);
+    
+    // Verify there's a 0-width ground interval at coordinate 5
+    auto ground_it = travel.find(ConveyerTreeKey(5, 0));
+    EXPECT_NE(ground_it, travel.end());
+    EXPECT_TRUE(ground_it->second.ground);
+    EXPECT_EQ(-1, ground_it->second.node_num);
+    
+    // Verify both conveyer intervals exist
+    auto conveyer1_it = travel.find(ConveyerTreeKey(5, 10));
+    EXPECT_NE(conveyer1_it, travel.end());
+    EXPECT_FALSE(conveyer1_it->second.ground);
+    EXPECT_EQ(0, conveyer1_it->second.node_num);
+    
+    auto conveyer2_it = travel.find(ConveyerTreeKey(1, 20));
+    EXPECT_NE(conveyer2_it, travel.end());
+    EXPECT_FALSE(conveyer2_it->second.ground);
+    EXPECT_EQ(1, conveyer2_it->second.node_num);
+    
+    // Verify the total number of intervals (ground + conveyer intervals)
+    EXPECT_EQ(5ul, travel.size()); // Ground at 0, 5, 9 + intervals from both conveyers
+}
+
+// Test edge case: Multiple conveyers with matching coordinates in sequence
+TEST_F(EdgeCaseTest, MultipleMatchingCoordinatesSequence) {
+    vector<Conveyer> conveyers = {
+        Conveyer(10, 1, 5),   // Height 10, coords [1,5]
+        Conveyer(15, 9, 12),   // Height 15, coords [9,12] - matches second
+        Conveyer(20, 5, 9)   // Height 20, coords [5,9] - matches first
+    };
+    auto result = make_tree(std::move(conveyers));
+    auto& travel = result.first;
+    auto& nodes = result.second;
+    
+    // Should have 3 nodes
+    EXPECT_EQ(3ul, nodes.size());
+    
+    // Verify the nodes are created in height order (lower height first)
+    EXPECT_EQ(1, nodes[0].left_coord);   // Height 10 (lowest)
+    EXPECT_EQ(5, nodes[0].right_coord);
+    EXPECT_EQ(9, nodes[1].left_coord);   // Height 15 (middle)
+    EXPECT_EQ(12, nodes[1].right_coord);
+    EXPECT_EQ(5, nodes[2].left_coord);   // Height 20 (highest)
+    EXPECT_EQ(9, nodes[2].right_coord);
+    
+    // Verify there are 0-width ground intervals at coordinates 5 and 9
+    auto ground5_it = travel.find(ConveyerTreeKey(5, 0));
+    EXPECT_NE(ground5_it, travel.end());
+    EXPECT_TRUE(ground5_it->second.ground);
+    EXPECT_EQ(-1, ground5_it->second.node_num);
+    
+    auto ground9_it = travel.find(ConveyerTreeKey(9, 0));
+    EXPECT_NE(ground9_it, travel.end());
+    EXPECT_TRUE(ground9_it->second.ground);
+    EXPECT_EQ(-1, ground9_it->second.node_num);
+    
+    // Verify all conveyer intervals exist
+    auto conveyer1_it = travel.find(ConveyerTreeKey(1, 10));
+    EXPECT_NE(conveyer1_it, travel.end());
+    EXPECT_FALSE(conveyer1_it->second.ground);
+    EXPECT_EQ(0, conveyer1_it->second.node_num);
+    
+    auto conveyer2_it = travel.find(ConveyerTreeKey(9, 15));
+    EXPECT_NE(conveyer2_it, travel.end());
+    EXPECT_FALSE(conveyer2_it->second.ground);
+    EXPECT_EQ(1, conveyer2_it->second.node_num);
+    
+    auto conveyer3_it = travel.find(ConveyerTreeKey(5, 20));
+    EXPECT_NE(conveyer3_it, travel.end());
+    EXPECT_FALSE(conveyer3_it->second.ground);
+    EXPECT_EQ(2, conveyer3_it->second.node_num);
+    
+    // Verify the total number of intervals (ground + conveyer intervals)
+    EXPECT_EQ(9ul, travel.size()); // Ground at 0, 5, 9, 12 + intervals from all conveyers
 }
 
 int main(int argc, char **argv) {

@@ -10,6 +10,7 @@ using namespace std;
 // zip three lists
 vector<Conveyer> make_conveyers(int N, vector<int>&& H, vector<int>&& A, vector<int>&& B) {
   vector<Conveyer> conveyers;
+  conveyers.reserve(N);
 
   for (int i = 0; i < N; i++) {
     assert(H[i] > 0);
@@ -67,7 +68,8 @@ double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, co
     return 0.;
   else {
     int next_right = nodes[it->second.node_num].right_coord;
-    assert(next_right > conveyer.B || (next_right == conveyer.B && it->second.ground));
+    // since we can't drop onto the right coordinate of a non-ground interval, this should always be true
+    assert(next_right > conveyer.B);
     
     // (next_right - it->first.x) is the distance from the left side of the interval to the right side of the conveyer
     int coord_diff = next_right - it->first.x;
@@ -151,6 +153,8 @@ void insert_tree(ConveyerTree& travel, vector<Node>& nodes, const Conveyer& conv
 
 // Turn sorted list of conveyers into map of travel.
 //
+// Precondition: conveyers are sorted by height
+//
 // The map represents intervals.  Each interval goes from the map key
 // to the next map key following it.  ConveyerTravel, the value of the map,
 // contains the expected travel for exiting the interval to the left and right
@@ -168,6 +172,7 @@ void insert_tree(ConveyerTree& travel, vector<Node>& nodes, const Conveyer& conv
 pair<ConveyerTree, vector<Node>> make_tree(vector<Conveyer>&& conveyers) {
   ConveyerTree travel = {{ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)}};
   vector<Node> nodes;
+  nodes.reserve(conveyers.size());
 
   for (Conveyer& conveyer : conveyers) {
     double left = get_left_travel(conveyer, travel, nodes);
