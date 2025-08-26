@@ -102,17 +102,18 @@ int main() {
     test.assert_equal(3, conveyers[0].B, "make_conveyers first B");
     
     // Test get_left_travel function
-    map<int, ConveyerTravel> travel = {
-        {0, ConveyerTravel(0.0, 0.0, -1, true)},
-        {10, ConveyerTravel(1.0, 2.0, 0, false)}
+    ConveyerTree travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0.0, 0.0, -1, true)},
+        {ConveyerTreeKey(10, 5), ConveyerTravel(1.0, 2.0, 0, false)}
     };
+    vector<Node> nodes = {Node(1.0, 2.0, 10, 15, -1, -1, 0, 0, 0)};
     
     Conveyer test_conveyer(5, 5, 8);
-    double left_result = get_left_travel(test_conveyer, travel);
+    double left_result = get_left_travel(test_conveyer, travel, nodes);
     test.assert_equal(0.0, left_result, "get_left_travel ground case");
     
     // Test get_right_travel function
-    double right_result = get_right_travel(test_conveyer, travel);
+    double right_result = get_right_travel(test_conveyer, travel, nodes);
     test.assert_equal(0.0, right_result, "get_right_travel ground case");
     
     // Test make_tree function
@@ -122,8 +123,8 @@ int main() {
     test.assert_equal(0, (int)nodes_result.size(), "make_tree empty nodes");
     
     // Test calculate_expected_distance function
-    map<int, ConveyerTravel> empty_travel = {
-        {0, ConveyerTravel(0.0, 0.0, -1, true)}
+    ConveyerTree empty_travel = {
+        {ConveyerTreeKey(0, 0), ConveyerTravel(0.0, 0.0, -1, true)}
     };
     vector<Node> empty_nodes;
     double distance_result = calculate_expected_distance(empty_travel, empty_nodes);
@@ -158,6 +159,64 @@ int main() {
     vector<int> B_edge = {6}; // Length 1
     double edge_result = getMinExpectedHorizontalTravelDistance(1, H_edge, A_edge, B_edge);
     test.assert_true(edge_result >= 0.0, "getMinExpectedHorizontalTravelDistance length 1");
+    
+    // Test specification example: Sample test case #1
+    // N=2, H=[10,20], A=[100000,400000], B=[600000,800000], Expected=155000.0
+    vector<int> H_sample1 = {10, 20};
+    vector<int> A_sample1 = {100000, 400000};
+    vector<int> B_sample1 = {600000, 800000};
+    double sample1_result = getMinExpectedHorizontalTravelDistance(2, H_sample1, A_sample1, B_sample1);
+    test.assert_equal(155000.0, sample1_result, "getMinExpectedHorizontalTravelDistance sample test case #1");
+    
+    // Test specification example: Sample test case #2
+    // N=5, H=[2,8,5,9,4], A=[5000,2000,7000,9000,0], B=[7000,8000,11000,11000,4000], Expected=36.5
+    vector<int> H_sample2 = {2, 8, 5, 9, 4};
+    vector<int> A_sample2 = {5000, 2000, 7000, 9000, 0};
+    vector<int> B_sample2 = {7000, 8000, 11000, 11000, 4000};
+    double sample2_result = getMinExpectedHorizontalTravelDistance(5, H_sample2, A_sample2, B_sample2);
+    test.assert_equal(36.5, sample2_result, "getMinExpectedHorizontalTravelDistance sample test case #2");
+    
+    // Test specification example: Two conveyers at different heights
+    // First conveyer: height 50, [100000, 400000]
+    // Second conveyer: height 100, [200000, 500000]
+    // Expected: Items fall through gaps to ground, minimal travel
+    vector<int> H_two = {50, 100};
+    vector<int> A_two = {100000, 200000};
+    vector<int> B_two = {400000, 500000};
+    double two_result = getMinExpectedHorizontalTravelDistance(2, H_two, A_two, B_two);
+    test.assert_true(two_result >= 0.0, "getMinExpectedHorizontalTravelDistance two conveyers");
+    
+    // Test specification example: Three conveyers forming a staircase
+    // Expected: Items fall through gaps, minimal travel distance
+    vector<int> H_three = {50, 100, 75};
+    vector<int> A_three = {100000, 200000, 300000};
+    vector<int> B_three = {400000, 500000, 600000};
+    double three_result = getMinExpectedHorizontalTravelDistance(3, H_three, A_three, B_three);
+    test.assert_true(three_result >= 0.0, "getMinExpectedHorizontalTravelDistance three conveyers staircase");
+    
+    // Test specification example: Overlapping conveyers at same height (should be invalid input)
+    // This should be handled gracefully by the algorithm
+    vector<int> H_overlap = {50, 50};
+    vector<int> A_overlap = {100000, 200000};
+    vector<int> B_overlap = {400000, 500000};
+    double overlap_result = getMinExpectedHorizontalTravelDistance(2, H_overlap, A_overlap, B_overlap);
+    test.assert_true(overlap_result >= 0.0, "getMinExpectedHorizontalTravelDistance overlapping conveyers same height");
+    
+    // Test specification example: Small conveyer in middle
+    // Expected: Items fall off to ground, minimal travel
+    vector<int> H_small = {50};
+    vector<int> A_small = {400000};
+    vector<int> B_small = {600000};
+    double small_result = getMinExpectedHorizontalTravelDistance(1, H_small, A_small, B_small);
+    test.assert_true(small_result >= 0.0, "getMinExpectedHorizontalTravelDistance small conveyer middle");
+    
+    // Test specification example: Multiple small conveyers
+    // This should test the algorithm's ability to handle multiple conveyers efficiently
+    vector<int> H_multiple = {10, 20, 30, 40, 50};
+    vector<int> A_multiple = {100000, 200000, 300000, 400000, 500000};
+    vector<int> B_multiple = {150000, 250000, 350000, 450000, 550000};
+    double multiple_result = getMinExpectedHorizontalTravelDistance(5, H_multiple, A_multiple, B_multiple);
+    test.assert_true(multiple_result >= 0.0, "getMinExpectedHorizontalTravelDistance multiple small conveyers");
     
     test.print_summary();
     

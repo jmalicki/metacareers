@@ -6,6 +6,8 @@ CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -fsanitize=address -fsanitize=undefined
 DEBUG_FLAGS = -g -O0 -DDEBUG=2 -fno-omit-frame-pointer -fno-inline -fno-inline-functions
 RELEASE_FLAGS = -O2 -DNDEBUG
+COVERAGE_FLAGS = -fprofile-arcs -ftest-coverage
+LCOV_FLAGS = --rc lcov_branch_coverage=1
 
 # Google Test flags (you may need to install gtest: brew install googletest)
 # Use ARM64 Homebrew installation for Apple Silicon Macs
@@ -94,28 +96,28 @@ $(TEST_TARGET)-local: $(TEST_SOURCES)
 
 # Split test executables (debug versions with symbols and Google Test)
 $(TEST_STRUCTS_TARGET): $(TEST_STRUCTS_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAKE_CONVEYERS_TARGET): $(TEST_MAKE_CONVEYERS_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TRAVEL_TARGET): $(TEST_TRAVEL_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_TREE_TARGET): $(TEST_TREE_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_CALC_TARGET): $(TEST_CALC_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_MAIN_FUNC_TARGET): $(TEST_MAIN_FUNC_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_CASE_STEP_TARGET): $(TEST_CASE_STEP_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 $(TEST_EDGE_CASES_TARGET): $(TEST_EDGE_CASES_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) $(GTEST_FLAGS) -I. -Itests -o $@ $^
 
 # Run tests
 test: $(TEST_TARGET)
@@ -127,7 +129,7 @@ test-local: $(TEST_TARGET)-local
 
 # Simple test executable (no external dependencies)
 $(SIMPLE_TEST_TARGET): $(SIMPLE_TEST_SOURCES)
-	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) $(DEBUG_FLAGS) $(COVERAGE_FLAGS) -o $@ $^
 
 # Run simple tests
 simple-test: $(SIMPLE_TEST_TARGET)
@@ -173,10 +175,48 @@ build-gtest:
 	make -j$(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 	@echo "Google Test built successfully!"
 
-# Clean build artifacts
+# Coverage targets
+coverage: clean-coverage run-tests gen-coverage
+
+clean-coverage:
+	rm -f *.gcda *.gcno
+	rm -f tests/*.gcda tests/*.gcno
+	rm -rf coverage/
+
+run-tests: simple_test test_calculation_functions test_conveyer_structs test_tree_functions test_edge_cases test_main_function test_make_conveyers test_travel_functions test_case_step_by_step
+	./simple_test
+	./tests/test_calculation_functions
+	./tests/test_conveyer_structs
+	./tests/test_tree_functions
+	./tests/test_edge_cases
+	./tests/test_main_function
+	./tests/test_make_conveyers
+	./tests/test_travel_functions
+	./tests/test_case_step_by_step
+
+gen-coverage:
+	mkdir -p coverage
+	lcov $(LCOV_FLAGS) --capture --directory . --output-file coverage/coverage.info
+	lcov $(LCOV_FLAGS) --remove coverage/coverage.info '/usr/*' --output-file coverage/coverage.info
+	genhtml coverage/coverage.info --output-directory coverage/html
+	@echo "Coverage report generated in coverage/html/index.html"
+
+# Quick coverage for simple test only
+quick-coverage: clean-coverage simple_test
+	./simple_test
+	mkdir -p coverage
+	lcov $(LCOV_FLAGS) --capture --directory . --output-file coverage/coverage.info
+	lcov $(LCOV_FLAGS) --remove coverage/coverage.info '/usr/*' --output-file coverage/coverage.info
+	genhtml coverage/coverage.info --output-directory coverage/html
+	@echo "Quick coverage report generated in coverage/html/index.html"
+
+# Clean targets
 clean:
 	rm -f $(TARGET)_debug $(TARGET)_release $(TEST_TARGET) $(TEST_TARGET)-local $(SIMPLE_TEST_TARGET) a.out *.o
 	rm -f $(TEST_STRUCTS_TARGET) $(TEST_MAKE_CONVEYERS_TARGET) $(TEST_TRAVEL_TARGET) $(TEST_TREE_TARGET) $(TEST_CALC_TARGET) $(TEST_MAIN_FUNC_TARGET) $(TEST_CASE_STEP_TARGET) $(TEST_EDGE_CASES_TARGET)
+	rm -f *.gcda *.gcno
+	rm -f tests/*.gcda tests/*.gcno
+	rm -rf coverage/
 
 # Run debug version
 run: debug
@@ -234,4 +274,4 @@ help:
 	@echo "  help       - Show this help message"
 
 # Phony targets
-.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step test-edge-cases install-deps build-gtest help
+.PHONY: all debug release clean run run-release test test-local simple-test test-split test-structs test-make-conveyers test-travel test-tree test-calc test-main test-case-step test-edge-cases install-deps build-gtest help coverage clean-coverage run-tests gen-coverage quick-coverage

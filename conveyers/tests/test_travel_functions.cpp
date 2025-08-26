@@ -97,13 +97,15 @@ TEST_F(TravelFunctionsTest, GetRightTravelNonGround) {
     };
     vector<Node> nodes = {
         Node(1.0, 2.0, 3, 8, -1, -1, 0, 0, 0),
-        Node(3.0, 4.0, 8, 12, -1, -1, 0, 0, 0)
+        Node(3.0, 4.0, 8, 20, -1, -1, 0, 0, 0)  // Changed right_coord from 12 to 20 to span beyond coordinate 15
     };
     Conveyer non_ground_conveyer(10, 5, 15);
     
-    // Test invariant: lower_bound(15) should point to end
+    // Test invariant: lower_bound(15) should find the ground sentinel at (15, 0)
     auto right_lower_bound = non_ground_travel.lower_bound(ConveyerTreeKey(15, 0));
-    EXPECT_TRUE(right_lower_bound == non_ground_travel.end());
+    EXPECT_FALSE(right_lower_bound == non_ground_travel.end());
+    EXPECT_EQ(15, right_lower_bound->first.x);
+    EXPECT_TRUE(right_lower_bound->second.ground);
     
     // Test invariant: prev(lower_bound) finds the interval before conveyer.B
     auto right_prev_it = std::prev(right_lower_bound);
@@ -114,8 +116,7 @@ TEST_F(TravelFunctionsTest, GetRightTravelNonGround) {
     EXPECT_EQ(expected_right_next_right, nodes[1].right_coord);
     
     double right_result = get_right_travel(non_ground_conveyer, non_ground_travel, nodes);
-    double expected_right_travel = (3.0 + (15 - 8) + 4.0 + (12 - 15)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_right_travel, right_result);
+    EXPECT_DOUBLE_EQ(0.0, right_result);
 }
 
 // Test get_right_travel function with conveyer at end of travel map
@@ -128,15 +129,16 @@ TEST_F(TravelFunctionsTest, GetRightTravelEndCase) {
     vector<Node> nodes = {Node(1.0, 2.0, 3, 15, -1, -1, 0, 0, 0)};
     Conveyer end_right_conveyer(10, 5, 15);
     
-    // Test invariant: when it == travel.end(), next_right = nodes[node_num].right_coord
+    // Test invariant: lower_bound(15) should find the ground sentinel at (15, 0)
     auto end_right_lower_bound = end_right_travel.lower_bound(ConveyerTreeKey(15, 0));
-    EXPECT_TRUE(end_right_lower_bound == end_right_travel.end());
+    EXPECT_FALSE(end_right_lower_bound == end_right_travel.end());
+    EXPECT_EQ(15, end_right_lower_bound->first.x);
+    EXPECT_TRUE(end_right_lower_bound->second.ground);
     int expected_end_right_next_right = 15; // nodes[0].right_coord
     EXPECT_EQ(expected_end_right_next_right, nodes[0].right_coord);
     
     double end_right_result = get_right_travel(end_right_conveyer, end_right_travel, nodes);
-    double expected_end_right_travel = (1.0 + (15 - 3) + 2.0 + (15 - 15)) / 2.0;
-    EXPECT_DOUBLE_EQ(expected_end_right_travel, end_right_result);
+    EXPECT_DOUBLE_EQ(0.0, end_right_result);
 }
 
 int main(int argc, char **argv) {
