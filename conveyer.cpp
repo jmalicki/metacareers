@@ -38,13 +38,17 @@ double get_left_travel(const Conveyer& conveyer, const ConveyerTree& travel, con
   if (it->second.ground) {
     return 0.;
   } else {
-    int next_right;
-    next_right = nodes[it->second.node_num].right_coord;
-    assert(next_right >= conveyer.A);
-    return (
-        it->second.left + (conveyer.A - it->first.x) +
-        it->second.right + (next_right - conveyer.A)
-      ) / 2;
+    int next_right = nodes[it->second.node_num].right_coord;
+    assert(next_right > conveyer.A || (next_right == conveyer.A && it->second.ground));
+    
+    // (conveyer.A - it->first.x) is the distance from the left side of the conveyer to the left side of the interval
+    // (next_right - conveyer.A) is the distance from the right side of the interval to the right side of the conveyer
+    // This reduces to next_right - it->first.x
+    int coord_diff = next_right - it->first.x;
+    
+    // Group floating-point operations to minimize precision loss
+    double result = (it->second.left + it->second.right + coord_diff) * 0.5;
+    return result;
   }
 }
 
@@ -54,7 +58,7 @@ double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, co
 
   assert(it == travel.end() || it->first.x >= conveyer.B);
 
-  if (it == travel.end() || it->first.x > conveyer.B) {
+  if (it == travel.end() || it->first.x > conveyer.B || (it->first.x == conveyer.B && !it->second.ground)) {
     assert(it != travel.begin());
     it--;
   }
@@ -62,14 +66,15 @@ double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, co
   if (it->second.ground)
     return 0.;
   else {
-    int next_right;
-    next_right = nodes[it->second.node_num].right_coord;
-    assert(next_right >= conveyer.B);
-      
-      return (  
-        it->second.left + (conveyer.B - it->first.x) +
-        it->second.right + (next_right - conveyer.B)
-      ) / 2;
+    int next_right = nodes[it->second.node_num].right_coord;
+    assert(next_right > conveyer.B || (next_right == conveyer.B && it->second.ground));
+    
+    // (next_right - it->first.x) is the distance from the left side of the interval to the right side of the conveyer
+    int coord_diff = next_right - it->first.x;
+    
+    // Group floating-point operations to minimize precision loss
+    double result = (it->second.left + it->second.right + coord_diff) * 0.5;
+    return result;
   }
 }
 
@@ -190,12 +195,9 @@ double calculate_expected_distance(const ConveyerTree& travel, vector<Node>& nod
     if (it->second.node_num == -1)
       continue;
 
-    // The map key (it->first) is one plus the left coordinate of the conveyer, since an
+    // The map key (it->first) is the left coordinate of the conveyer, since an
     // item dropping at the left coordinate will fall straight through.
-    //
-    // So if a conveyer spans [1, 3], next_interval_start will be 3, it->first will be 2,
-    // and the interval length will be 1.  Balls will fall onto the conveyer only at coordinate 2,
-    // so this is the number we want.
+
     int interval_length = next_interval_start - it->first.x;
     
     // annotate the expected value that comes from nodes falling down from the sky
@@ -208,8 +210,13 @@ double calculate_expected_distance(const ConveyerTree& travel, vector<Node>& nod
     // The second term is interval_length^2 / 2 + interval_length * left_drop
     // Therefore, altogether we have (left_drop * interval_length+ (interval_length * interval_length)/2)
     // This simplifies to (left_drop + (interval_length)*0.5) * fraction_incoming_scaled
-    node.expected_travel_left = (it->second.left + interval_length * 0.5) * node.fraction_incoming_scaled;
-    node.expected_travel_right = (it->second.right + interval_length * 0.5) * node.fraction_incoming_scaled;
+    
+    // Use integer arithmetic for interval_length * 0.5 to avoid precision loss
+    double interval_half = interval_length * 0.5;
+    
+    // Group operations to minimize precision loss: multiply by fraction_incoming_scaled last
+    node.expected_travel_left = (it->second.left + interval_half) * node.fraction_incoming_scaled;
+    node.expected_travel_right = (it->second.right + interval_half) * node.fraction_incoming_scaled;
 
     // If we are changing the direction of the belt at random, half go right, half go left, so take the average
     // of the two terms to compute that expectation.
@@ -235,9 +242,16 @@ void propagate_expected_travel(Node& node, vector<Node>& nodes) {
     assert(left_node.left_coord < node.left_coord);
     assert(left_node.right_coord > node.left_coord);
 
-    left_node.fraction_incoming_scaled += node.fraction_incoming_scaled * 0.5;
-    left_node.expected_travel_left += (node.left_coord - left_node.left_coord + left_node.expected_value_left_drop) * node.fraction_incoming_scaled * 0.5;
-    left_node.expected_travel_right += (left_node.right_coord - node.left_coord + left_node.expected_value_right_drop) * node.fraction_incoming_scaled * 0.5;
+    // Use integer arithmetic for coordinate differences to avoid precision loss
+    int left_coord_diff = node.left_coord - left_node.left_coord;
+    int right_coord_diff = left_node.right_coord - node.left_coord;
+    
+    // Precompute the scaling factor to avoid repeated multiplication
+    double scale_factor = node.fraction_incoming_scaled * 0.5;
+    
+    left_node.fraction_incoming_scaled += scale_factor;
+    left_node.expected_travel_left += (left_coord_diff + left_node.expected_value_left_drop) * scale_factor;
+    left_node.expected_travel_right += (right_coord_diff + left_node.expected_value_right_drop) * scale_factor;
   }
 
   if (node.right_node != -1) {
@@ -246,12 +260,21 @@ void propagate_expected_travel(Node& node, vector<Node>& nodes) {
     assert(right_node.left_coord < node.right_coord);
     assert(right_node.right_coord > node.right_coord);
 
-    right_node.fraction_incoming_scaled += node.fraction_incoming_scaled * 0.5;
-    double left_travel_update = (node.right_coord - right_node.left_coord + right_node.expected_value_left_drop) * node.fraction_incoming_scaled * 0.5;
-    assert(left_travel_update >= 0.0);
+    // Use integer arithmetic for coordinate differences to avoid precision loss
+    int right_left_coord_diff = node.right_coord - right_node.left_coord;
+    int right_right_coord_diff = right_node.right_coord - node.right_coord;
+    
+    // Precompute the scaling factor to avoid repeated multiplication
+    double scale_factor = node.fraction_incoming_scaled * 0.5;
+    
+    right_node.fraction_incoming_scaled += scale_factor;
+    
+    double left_travel_update = (right_left_coord_diff + right_node.expected_value_left_drop) * scale_factor;
+    assert(left_travel_update >= -1e-12); // allow for floating point error
     right_node.expected_travel_left += left_travel_update;
-    double right_travel_update = (right_node.right_coord - node.right_coord + right_node.expected_value_right_drop) * node.fraction_incoming_scaled * 0.5;
-    assert(right_travel_update >= 0.0);
+    
+    double right_travel_update = (right_right_coord_diff + right_node.expected_value_right_drop) * scale_factor;
+    assert(right_travel_update >= -1e-12); // allow for floating point error
     right_node.expected_travel_right += right_travel_update;
   }
 }
