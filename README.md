@@ -54,6 +54,12 @@ Represents a node in the acyclic directed graph of conveyers:
 - `expected_travel_right` - Expected value of travel from items on this conveyer if it only travels to the right
 - `fraction_incoming_scaled` - The fraction of randomly dropped items that will be incoming to the node, scaled by 1e6 to represent interval length directly (between 0 and 1e6)
 
+## Scaling and Coordinate System
+
+The algorithm uses an internal coordinate system where coordinates range from 0 to 1,000,000. The `fraction_incoming_scaled` variable is set to the interval length directly, which represents the fraction of items falling on that interval multiplied by 1e6. This scaling allows the algorithm to work with integer arithmetic while maintaining precision.
+
+The final result is divided by 1e6 to convert from the internal coordinate system back to the expected output format.
+
 ## Building the Project
 
 ### Prerequisites

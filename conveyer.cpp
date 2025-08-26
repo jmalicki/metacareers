@@ -31,6 +31,7 @@ double get_left_travel(const Conveyer& conveyer, const ConveyerTree& travel, con
   auto it = travel.lower_bound(ConveyerTreeKey(conveyer.A, 0));
 
   if (it == travel.end() || it->first.x > conveyer.A || !it->second.ground) {
+    assert(it != travel.begin());
     it--;
   }
 
@@ -51,7 +52,10 @@ double get_left_travel(const Conveyer& conveyer, const ConveyerTree& travel, con
 double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, const vector<Node>& nodes) {
   auto it = travel.lower_bound(ConveyerTreeKey(conveyer.B, 0));
 
-  if (it == travel.end() || it->first.x > conveyer.B || !it->second.ground) {
+  assert(it == travel.end() || it->first.x >= conveyer.B);
+
+  if (it == travel.end() || it->first.x > conveyer.B) {
+    assert(it != travel.begin());
     it--;
   }
     
@@ -60,7 +64,7 @@ double get_right_travel(const Conveyer& conveyer, const ConveyerTree& travel, co
   else {
     int next_right;
     next_right = nodes[it->second.node_num].right_coord;
-    assert(next_right >= conveyer.A);
+    assert(next_right >= conveyer.B);
       
       return (  
         it->second.left + (conveyer.B - it->first.x) +
@@ -178,7 +182,7 @@ double calculate_expected_distance(const ConveyerTree& travel, vector<Node>& nod
   for (auto it = travel.begin(); it != travel.end(); it++) {
     int next_interval_start;
     if (next(it) == travel.end())
-      next_interval_start = 1e6;
+      next_interval_start = 1000000;
     else
       next_interval_start = next(it)->first.x;
     
@@ -197,7 +201,7 @@ double calculate_expected_distance(const ConveyerTree& travel, vector<Node>& nod
     // annotate the expected value that comes from nodes falling down from the sky
     Node& node = nodes[it->second.node_num];
 
-    node.fraction_incoming_scaled = interval_length;
+    node.fraction_incoming_scaled = interval_length;  // Set to interval length directly (represents fraction * 1e6)
 
     // We want to compute E[left_drop*1[ball_drops_on_this_belt] + travel_left_on_belt]
     // This is left_drop * P(ball_drops_on_this_belt) + \int_0^{interval_length} x + left dx
@@ -310,5 +314,5 @@ double getMinExpectedHorizontalTravelDistance(int N, vector<int> H, vector<int> 
   
   double expected_distance = calculate_expected_distance(travel, nodes);
   double max_difference = find_largest_belt_fixing_difference(nodes);
-  return (expected_distance - max_difference) / 1e6;
+  return (expected_distance - max_difference) * 1e-6;  // Convert from internal coordinate system to final result
 }

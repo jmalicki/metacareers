@@ -50,7 +50,7 @@ struct Node {
   // Expected value of travel from items on this conveyer if it only travels to the right
   double expected_travel_right; 
 
-  // The fraction of randomly dropped items that will be incoming to the node * 1e6.  This will be a number between 0 and 1e6 inclusive.
+  // The fraction of randomly dropped items that will be incoming to the node, scaled by 1e6.  This represents the interval length directly and will be a number between 0 and 1e6 inclusive.
   double fraction_incoming_scaled;
 
   Node(double expected_value_left_drop, double expected_value_right_drop, int32_t left_coord, int32_t right_coord, int32_t left_node, int32_t right_node, double expected_travel_left, double expected_travel_right, double fraction_incoming_scaled) 

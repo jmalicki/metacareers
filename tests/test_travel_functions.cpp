@@ -92,7 +92,8 @@ TEST_F(TravelFunctionsTest, GetRightTravelNonGround) {
     ConveyerTree non_ground_travel = {
         {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
         {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)},
-        {ConveyerTreeKey(8, 7), ConveyerTravel(3.0, 4.0, 1, false)}
+        {ConveyerTreeKey(8, 7), ConveyerTravel(3.0, 4.0, 1, false)},
+        {ConveyerTreeKey(15, 0), ConveyerTravel(0., 0., -1, true)}  // Ground sentinel at right boundary
     };
     vector<Node> nodes = {
         Node(1.0, 2.0, 3, 8, -1, -1, 0, 0, 0),
@@ -121,7 +122,8 @@ TEST_F(TravelFunctionsTest, GetRightTravelNonGround) {
 TEST_F(TravelFunctionsTest, GetRightTravelEndCase) {
     ConveyerTree end_right_travel = {
         {ConveyerTreeKey(0, 0), ConveyerTravel(0., 0., -1, true)},
-        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)}
+        {ConveyerTreeKey(3, 5), ConveyerTravel(1.0, 2.0, 0, false)},
+        {ConveyerTreeKey(15, 0), ConveyerTravel(0., 0., -1, true)}  // Ground sentinel at right boundary
     };
     vector<Node> nodes = {Node(1.0, 2.0, 3, 15, -1, -1, 0, 0, 0)};
     Conveyer end_right_conveyer(10, 5, 15);
